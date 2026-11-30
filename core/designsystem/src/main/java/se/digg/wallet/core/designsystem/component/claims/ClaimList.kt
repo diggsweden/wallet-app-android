@@ -22,7 +22,7 @@ fun ClaimList(claims: List<ClaimUiModel>, modifier: Modifier = Modifier) {
     Surface(
         modifier = modifier,
         shape = RoundedCornerShape(10.dp),
-        color = MaterialTheme.colorScheme.surface,
+        color = MaterialTheme.colorScheme.surfaceContainer,
         tonalElevation = 0.dp,
         border = BorderStroke(
             width = 1.dp,
