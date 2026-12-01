@@ -7,7 +7,6 @@ package se.digg.wallet.core.webauth
 import android.content.Context
 import android.net.Uri
 import androidx.browser.auth.AuthTabIntent
-import androidx.browser.customtabs.CustomTabsClient
 import androidx.core.net.toUri
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
@@ -55,19 +54,20 @@ class BrowserWebAuthenticator @Inject constructor(
     }
 
     private fun browserRequestFor(url: Uri, callbackScheme: String): BrowserRequest {
-        val provider = getCustomTabsProvider(context)
-        return when {
-            provider == null -> {
-                BrowserRequest.External(url)
-            }
+        val provider = selectCustomTabsProvider(context)
+            ?: return BrowserRequest.External(url)
 
-            CustomTabsClient.isAuthTabSupported(context, provider) -> {
-                BrowserRequest.AuthTab(url, callbackScheme)
-            }
-
-            else -> {
-                BrowserRequest.CustomTab(url)
-            }
+        return if (provider.supportsAuthTab) {
+            BrowserRequest.AuthTab(
+                url = url,
+                callbackScheme = callbackScheme,
+                providerPackage = provider.packageName,
+            )
+        } else {
+            BrowserRequest.CustomTab(
+                url = url,
+                providerPackage = provider.packageName,
+            )
         }
     }
 

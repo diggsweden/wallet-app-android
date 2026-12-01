@@ -9,9 +9,13 @@ import android.net.Uri
 sealed interface BrowserRequest {
     val url: Uri
 
-    data class AuthTab(override val url: Uri, val callbackScheme: String) : BrowserRequest
+    data class AuthTab(
+        override val url: Uri,
+        val callbackScheme: String,
+        val providerPackage: String,
+    ) : BrowserRequest
 
-    data class CustomTab(override val url: Uri) : BrowserRequest
+    data class CustomTab(override val url: Uri, val providerPackage: String) : BrowserRequest
 
     data class External(override val url: Uri) : BrowserRequest
 }
