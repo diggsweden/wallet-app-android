@@ -46,11 +46,21 @@ object KeystoreManager {
                 warnIfKeyAgreementUnsupported(entry.privateKey, alias)
                 KeyPair(entry.certificate.publicKey as ECPublicKey, entry.privateKey)
             } else {
-                generateEs256Key(alias, tryStrongBox)
+                generateEs256KeyBlocking(alias, tryStrongBox)
             }
         }
 
-    fun generateEs256Key(alias: KeyAlias, tryStrongBox: Boolean = true): KeyPair {
+    suspend fun generateEs256Key(alias: KeyAlias, tryStrongBox: Boolean = true): KeyPair =
+        withContext(Dispatchers.IO) {
+            generateEs256KeyBlocking(alias, tryStrongBox)
+        }
+
+    private fun generateEs256KeyBlocking(alias: KeyAlias, tryStrongBox: Boolean): KeyPair {
+        val keyStore = KeyStore.getInstance(ANDROID_KEYSTORE).apply { load(null) }
+        deleteAlias(keyStore, alias.value)?.let { error ->
+            Timber.w(error, "Failed to delete existing key '${alias.value}' before regeneration")
+        }
+
         try {
             val kpg = KeyPairGenerator.getInstance(KeyProperties.KEY_ALGORITHM_EC, ANDROID_KEYSTORE)
             kpg.initialize(
@@ -69,22 +79,44 @@ object KeystoreManager {
             return kpg.generateKeyPair()
         } catch (e: StrongBoxUnavailableException) {
             Timber.d("Strongbox error: ${e.message}")
-            return generateEs256Key(alias, tryStrongBox = false)
+            return generateEs256KeyBlocking(alias, tryStrongBox = false)
         } catch (e: Exception) {
             Timber.d("Error: ${e.message}")
             throw Exception("Kunde inte spara nyckel")
         }
     }
 
-    fun removeKey() {
-        val keyStore = KeyStore.getInstance("AndroidKeyStore").apply {
+    /** Deletes all wallet keys stored in [ANDROID_KEYSTORE] across all [KeyAlias] entries. */
+    suspend fun removeAllKeys() = withContext(Dispatchers.IO) {
+        val keyStore = KeyStore.getInstance(ANDROID_KEYSTORE).apply {
             load(null)
         }
-
-        if (keyStore.containsAlias(KeyAlias.DEVICE_KEY.value)) {
-            keyStore.deleteEntry(KeyAlias.DEVICE_KEY.value)
-        }
+        removeAllKeys(keyStore)
     }
+
+    internal fun removeAllKeys(keyStore: KeyStore) {
+        var firstError: Throwable? = null
+        val knownAliases = KeyAlias.entries.map { it.value }
+        val storedAliases = runCatching { keyStore.aliases().toList() }.getOrElse { emptyList() }
+        val aliases = (knownAliases + storedAliases).distinct()
+
+        for (alias in aliases) {
+            val error = deleteAlias(keyStore, alias)
+            if (error != null) {
+                Timber.e(error, "Failed to delete keystore entry '$alias'")
+                if (firstError == null) {
+                    firstError = error
+                }
+            }
+        }
+        firstError?.let { throw it }
+    }
+
+    private fun deleteAlias(keyStore: KeyStore, alias: String): Throwable? = runCatching {
+        if (keyStore.containsAlias(alias)) {
+            keyStore.deleteEntry(alias)
+        }
+    }.exceptionOrNull()
 
     suspend fun createSoftwareEcdhKey(): KeyPair = withContext(Dispatchers.Default) {
         val kpg = KeyPairGenerator.getInstance("EC")

@@ -11,6 +11,7 @@ import javax.inject.Inject
 import kotlin.random.Random
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -37,11 +38,15 @@ class WalletSetupViewModel @Inject constructor(
     val effects: SharedFlow<WalletSetupUiEffect> = _effects.asSharedFlow()
 
     private var pin: String = ""
+    private var hasStarted = false
+    private var setupJob: Job? = null
 
     private val unexpectedErrorUiModel =
         ErrorUiModel(title = null, message = null, problem = null)
 
     fun start(pin: String) {
+        if (hasStarted && this.pin == pin) return
+        hasStarted = true
         this.pin = pin
         runFrom(SetupStep.CREATE_ACCOUNT)
     }
@@ -52,7 +57,8 @@ class WalletSetupViewModel @Inject constructor(
     }
 
     private fun runFrom(startStep: SetupStep) {
-        viewModelScope.launch {
+        setupJob?.cancel()
+        setupJob = viewModelScope.launch {
             val steps = SetupStep.entries.dropWhile { it != startStep }
             for (step in steps) {
                 _uiState.value = WalletSetupUiState.InProgress(step)
