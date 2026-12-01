@@ -9,8 +9,11 @@ import com.nimbusds.jose.jwk.ECKey
 import io.ktor.client.HttpClient
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withContext
 import se.digg.wallet.access_mechanism.model.ServerParameters
 import se.digg.wallet.core.crypto.KeystoreManager
 import se.digg.wallet.core.database.OpaqueSession
@@ -30,13 +33,14 @@ import se.wallet.client.gateway.models.ClientConfigResponse
 import se.wallet.client.gateway.models.CreateAccountRequest
 import se.wallet.client.gateway.models.KeyAttestationRequest
 import se.wallet.client.gateway.models.WalletInstanceAttestationRequest
+import timber.log.Timber
 
 @Singleton
 class UserRepository(
     private val userDao: UserDao,
     gatewayClient: HttpClient,
     private val sessionManager: SessionManager,
-    private val wipeKeystore: () -> Unit = { KeystoreManager.removeKey() },
+    private val wipeKeystore: suspend () -> Unit = { KeystoreManager.removeAllKeys() },
 ) : CredentialStore,
     KeyAttestationProvider,
     WalletInstanceAttestationProvider,
@@ -51,7 +55,7 @@ class UserRepository(
         userDao = userDao,
         gatewayClient = gatewayClient,
         sessionManager = sessionManager,
-        wipeKeystore = { KeystoreManager.removeKey() },
+        wipeKeystore = { KeystoreManager.removeAllKeys() },
     )
 
     val user: Flow<User?> = userDao.observe()
@@ -128,9 +132,27 @@ class UserRepository(
     }
 
     override suspend fun wipeAll() {
-        wipeKeystore()
-        sessionManager.reset()
-        userDao.clear()
+        withContext(NonCancellable) {
+            val failures = listOfNotNull(
+                runCleanup("keystore") { wipeKeystore() },
+                runCleanup("session") { sessionManager.reset() },
+                runCleanup("user database") { userDao.clear() },
+            )
+            failures.firstOrNull()?.let { throw it }
+        }
+    }
+
+    private suspend inline fun runCleanup(
+        target: String,
+        crossinline block: suspend () -> Unit,
+    ): Exception? = try {
+        block()
+        null
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        Timber.e(e, "Failed to wipe $target during logout")
+        e
     }
 
     private suspend inline fun updateUser(crossinline transform: (User) -> User) {

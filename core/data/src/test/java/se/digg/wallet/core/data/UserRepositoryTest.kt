@@ -219,6 +219,28 @@ class UserRepositoryTest {
     }
 
     @Test
+    fun wipeAll_clearsDaoAndSessionEvenWhenKeystoreWipeFails() {
+        val failingRepo = UserRepository(
+            userDao = fakeDao,
+            gatewayClient = httpClient,
+            sessionManager = sessionManager,
+            wipeKeystore = { throw java.security.KeyStoreException("Keystore error") },
+        )
+
+        runBlocking {
+            failingRepo.setAccountId("to-be-wiped")
+        }
+
+        assertThrows(java.security.KeyStoreException::class.java) {
+            runBlocking { failingRepo.wipeAll() }
+        }
+
+        runBlocking {
+            assertNull(failingRepo.getUser())
+        }
+    }
+
+    @Test
     fun createAccount_callsApiAndReturnsAccountId() {
         val repo = createRepository()
         runBlocking {

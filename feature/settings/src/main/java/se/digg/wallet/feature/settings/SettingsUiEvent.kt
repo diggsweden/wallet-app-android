@@ -4,6 +4,8 @@
 
 package se.digg.wallet.feature.settings
 
+data class SettingsUiState(val isLoggingOut: Boolean = false, val logoutFailed: Boolean = false)
+
 sealed interface SettingsUiEvent {
     data object LocalStorageCleared : SettingsUiEvent
 }

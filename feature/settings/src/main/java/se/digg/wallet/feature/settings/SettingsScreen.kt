@@ -7,6 +7,7 @@ package se.digg.wallet.feature.settings
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import androidx.activity.compose.BackHandler
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -23,6 +24,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -30,7 +32,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import kotlinx.coroutines.flow.collectLatest
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import se.digg.wallet.core.common.extensions.openAppSettings
 import se.digg.wallet.core.common.utils.getDeviceInfo
 import se.digg.wallet.core.designsystem.component.CollapsingTitleScaffold
@@ -52,12 +54,14 @@ fun SettingsRoute(
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val context = LocalContext.current
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val currentOnLogout by rememberUpdatedState(onLogout)
 
     LaunchedEffect(Unit) {
-        viewModel.events.collectLatest { event ->
+        viewModel.events.collect { event ->
             when (event) {
                 SettingsUiEvent.LocalStorageCleared -> {
-                    onLogout.invoke()
+                    currentOnLogout()
                 }
             }
         }
@@ -66,12 +70,14 @@ fun SettingsRoute(
     SettingsScreen(
         onBackClick = onBack,
         onLogoutClick = viewModel::onLogout,
+        onDismissLogoutError = viewModel::onDismissLogoutError,
         onFeedbackClick = { openFeedbackEmail(context) },
         onAppInfoClick = { context.openAppSettings() },
         onHelpClick = onHelp,
         onAboutClick = onAbout,
         onLanguageClick = onLanguage,
         onThemeClick = onTheme,
+        uiState = uiState,
         isFromIntro = isFromIntro,
     )
 }
@@ -114,11 +120,19 @@ internal fun SettingsScreen(
     onLanguageClick: () -> Unit,
     onThemeClick: () -> Unit,
     modifier: Modifier = Modifier,
+    uiState: SettingsUiState = SettingsUiState(),
+    onDismissLogoutError: () -> Unit = {},
     isFromIntro: Boolean = false,
 ) {
+    BackHandler(enabled = uiState.isLoggingOut) {}
+
     CollapsingTitleScaffold(
         title = stringResource(R.string.settings_title),
-        onBackClick = onBackClick,
+        onBackClick = {
+            if (!uiState.isLoggingOut) {
+                onBackClick()
+            }
+        },
         modifier = modifier,
     ) {
         SettingsMenu(
@@ -130,7 +144,12 @@ internal fun SettingsScreen(
             onThemeClick = onThemeClick,
         )
         if (!isFromIntro) {
-            SettingsContent(onLogoutClick = onLogoutClick)
+            SettingsContent(
+                isLoggingOut = uiState.isLoggingOut,
+                logoutFailed = uiState.logoutFailed,
+                onLogoutClick = onLogoutClick,
+                onDismissLogoutError = onDismissLogoutError,
+            )
         }
     }
 }
@@ -210,7 +229,12 @@ private fun SettingsRows(items: List<SettingsRowSpec>) {
 }
 
 @Composable
-private fun SettingsContent(onLogoutClick: () -> Unit) {
+private fun SettingsContent(
+    isLoggingOut: Boolean,
+    logoutFailed: Boolean,
+    onLogoutClick: () -> Unit,
+    onDismissLogoutError: () -> Unit,
+) {
     var showSignOutDialog by remember { mutableStateOf(false) }
 
     PrimaryButton(
@@ -220,6 +244,7 @@ private fun SettingsContent(onLogoutClick: () -> Unit) {
             .fillMaxWidth()
             .padding(horizontal = 16.dp)
             .padding(top = 32.dp, bottom = 32.dp),
+        enabled = !isLoggingOut,
         containerColor = MaterialTheme.colorScheme.error,
         contentColor = MaterialTheme.colorScheme.onError,
     )
@@ -243,6 +268,32 @@ private fun SettingsContent(onLogoutClick: () -> Unit) {
             dismissButton = {
                 TextButton(
                     onClick = { showSignOutDialog = false },
+                    colors = ButtonDefaults.textButtonColors(
+                        contentColor = AlertDialogDefaults.titleContentColor,
+                    ),
+                ) {
+                    Text(text = stringResource(R.string.generic_cancel))
+                }
+            },
+        )
+    }
+
+    if (logoutFailed) {
+        AlertDialog(
+            onDismissRequest = onDismissLogoutError,
+            title = { Text(text = stringResource(R.string.generic_error)) },
+            text = { Text(text = stringResource(R.string.generic_error_retry)) },
+            confirmButton = {
+                TextButton(
+                    onClick = onLogoutClick,
+                    colors = ButtonDefaults.textButtonColors(contentColor = Error),
+                ) {
+                    Text(text = stringResource(R.string.generic_retry))
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = onDismissLogoutError,
                     colors = ButtonDefaults.textButtonColors(
                         contentColor = AlertDialogDefaults.titleContentColor,
                     ),

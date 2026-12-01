@@ -134,4 +134,21 @@ class WalletSetupViewModelTest {
             assertEquals(1, service.callCounts.getValue(step))
         }
     }
+
+    @Test
+    fun `start ignores duplicate calls with the same pin`() = runTest(dispatcher) {
+        val viewModel = WalletSetupViewModel(service)
+        val effects = collectEffects(viewModel)
+
+        viewModel.start(pin = "123456")
+        viewModel.start(pin = "123456")
+        advanceUntilIdle()
+        viewModel.start(pin = "123456")
+        advanceUntilIdle()
+
+        assertEquals(listOf(WalletSetupUiEffect.OnNext), effects)
+        SetupStep.entries.forEach { step ->
+            assertEquals(1, service.callCounts.getValue(step))
+        }
+    }
 }
