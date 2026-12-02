@@ -347,6 +347,7 @@ class BrowserWebAuthenticatorTest {
 
         val request = authenticator.browserRequests.first()
         assertTrue(request is BrowserRequest.CustomTab)
+        assertEquals("com.android.chrome", (request as BrowserRequest.CustomTab).providerPackage)
         assertEquals(Uri.parse("https://example.com/auth"), request.url)
 
         authenticator.onLaunchFailed(Exception("cleanup"))
@@ -368,6 +369,7 @@ class BrowserWebAuthenticatorTest {
         val request = authenticator.browserRequests.first()
         assertTrue(request is BrowserRequest.AuthTab)
         assertEquals("wallet-app", (request as BrowserRequest.AuthTab).callbackScheme)
+        assertEquals("com.android.chrome", request.providerPackage)
         assertEquals(Uri.parse("https://example.com/auth"), request.url)
 
         authenticator.onLaunchFailed(Exception("cleanup"))

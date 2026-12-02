@@ -6,27 +6,72 @@ package se.digg.wallet.core.webauth
 
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
+import android.content.pm.PackageManager
+import androidx.browser.customtabs.CustomTabsClient
+import androidx.browser.customtabs.CustomTabsService
+import androidx.core.net.toUri
 import timber.log.Timber
 
-private const val CUSTOM_TABS_ACTION = "android.support.customtabs.action.CustomTabsService"
+data class CustomTabsProvider(
+    val packageName: String,
+    val supportsAuthTab: Boolean,
+    val supportsEphemeralBrowsing: Boolean,
+)
 
-fun getCustomTabsProvider(context: Context): String? {
+fun getCustomTabsProvider(context: Context): String? =
+    selectCustomTabsProvider(context)?.packageName
+
+fun selectCustomTabsProvider(context: Context): CustomTabsProvider? {
     val packageManager = context.packageManager
 
-    val browserPackage = packageManager.resolveActivity(
-        Intent(Intent.ACTION_VIEW, Uri.parse("https://example.com")),
+    val defaultBrowser = packageManager.resolveActivity(
+        Intent(Intent.ACTION_VIEW, "https://example.com".toUri()),
         0,
-    )?.activityInfo?.packageName ?: return null
+    )?.activityInfo?.packageName?.takeUnless { it == "android" }
 
-    val service = packageManager.queryIntentServices(
-        Intent(CUSTOM_TABS_ACTION).setPackage(browserPackage),
-        0,
-    ).firstOrNull()
+    val servicePackages = packageManager.queryIntentServices(
+        Intent(CustomTabsService.ACTION_CUSTOM_TABS_CONNECTION),
+        PackageManager.GET_RESOLVED_FILTER,
+    ).mapNotNull { it.serviceInfo?.packageName }.toMutableSet()
 
-    val provider = service?.serviceInfo?.packageName
+    if (defaultBrowser != null && defaultBrowser !in servicePackages) {
+        val defaultService = packageManager.queryIntentServices(
+            Intent(CustomTabsService.ACTION_CUSTOM_TABS_CONNECTION).setPackage(defaultBrowser),
+            PackageManager.GET_RESOLVED_FILTER,
+        ).firstOrNull()?.serviceInfo?.packageName
+        if (defaultService != null) {
+            servicePackages += defaultService
+        }
+    }
 
-    Timber.d("CustomTabs provider: $provider")
+    if (servicePackages.isEmpty()) return null
 
-    return provider
+    val selected = servicePackages
+        .map { pkg ->
+            CustomTabsProvider(
+                packageName = pkg,
+                supportsAuthTab = CustomTabsClient.isAuthTabSupported(context, pkg),
+                supportsEphemeralBrowsing =
+                    CustomTabsClient.isEphemeralBrowsingSupported(context, pkg),
+            )
+        }
+        .maxWithOrNull(
+            compareBy<CustomTabsProvider>(
+                { it.supportsEphemeralBrowsing },
+                { it.supportsAuthTab },
+                { it.packageName == defaultBrowser },
+            ),
+        )
+
+    selected?.let {
+        Timber.d(
+            "CustomTabs provider=%s, ephemeral=%s, authTab=%s (default=%s)",
+            it.packageName,
+            it.supportsEphemeralBrowsing,
+            it.supportsAuthTab,
+            defaultBrowser,
+        )
+    }
+
+    return selected
 }

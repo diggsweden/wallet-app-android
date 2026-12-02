@@ -6,6 +6,6 @@ package se.digg.wallet.navigation
 
 import android.content.Context
 import se.digg.wallet.BuildConfig
-import se.digg.wallet.core.common.extensions.openWebUrl
+import se.digg.wallet.core.webauth.openEphemeralWebUrl
 
-fun Context.openPidIssuer(): Boolean = openWebUrl("https://${BuildConfig.PID_ISSUER_URL}")
+fun Context.openPidIssuer(): Boolean = openEphemeralWebUrl("https://${BuildConfig.PID_ISSUER_URL}")
