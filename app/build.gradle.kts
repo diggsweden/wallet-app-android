@@ -42,6 +42,7 @@ kotlin {
 android {
     namespace = "se.digg.wallet"
     compileSdk = 37
+    compileSdkMinor = 2
 
     // TODO this can be removed when eudi-libraries are removed.
     packaging {
