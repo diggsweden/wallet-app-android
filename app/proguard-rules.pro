@@ -22,3 +22,13 @@
 
 # Optional Tink dependency referenced by nimbus-jose-jwt (XC20P).
 -dontwarn com.google.crypto.tink.subtle.XChaCha20Poly1305
+
+# JNA & UniFFI (used by access-mechanism): libjnidispatch.so and JNA reflection
+# look up JNA classes/fields (e.g. Pointer.peer) and Structure/Callback subclasses by name.
+-dontwarn java.awt.**
+-keep class com.sun.jna.** { *; }
+-keep class * extends com.sun.jna.Structure { *; }
+-keep class * extends com.sun.jna.PointerType { *; }
+-keep class * implements com.sun.jna.Callback { *; }
+-keep class * implements com.sun.jna.Library { *; }
+-keep class * implements com.sun.jna.NativeMapped { *; }
