@@ -32,3 +32,9 @@
 -keep class * implements com.sun.jna.Callback { *; }
 -keep class * implements com.sun.jna.Library { *; }
 -keep class * implements com.sun.jna.NativeMapped { *; }
+
+# ML Kit / firebase-components 16.1.0 only keeps ComponentRegistrar class names without
+# <init>(), so R8 full mode strips the no-arg constructors used by ComponentDiscovery.
+-keepclassmembers class * implements com.google.firebase.components.ComponentRegistrar {
+    <init>();
+}
