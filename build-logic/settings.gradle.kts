@@ -2,6 +2,12 @@
 //
 // SPDX-License-Identifier: EUPL-1.2
 
+// The build logic compiles with a Java 21 toolchain. Apply the same foojay
+// resolver as the root settings so Gradle can resolve it on any host JDK.
+plugins {
+    id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
+}
+
 dependencyResolutionManagement {
     repositories {
         google {

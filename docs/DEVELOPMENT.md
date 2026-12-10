@@ -143,47 +143,48 @@ This project uses two main workflows for building and releasing Android applicat
 
 ```text
 ┌─────────────────────────────┬──────────────┬──────────────┐
-│ Feature                     │ release-dev  │ release      │
+│ Feature                     │ snapshot     │ release      │
 ├─────────────────────────────┼──────────────┼──────────────┤
 │ TRIGGER                     │              │              │
 ├─────────────────────────────┼──────────────┼──────────────┤
-│ When runs                   │ Manual only  │ Version tag  │
+│ When runs                   │ Manual only  │ Request tag  │
 │                             │ (dispatch)   │ push         │
 │ Auto trigger                │ ✗            │ ✓            │
 ├─────────────────────────────┼──────────────┼──────────────┤
 │ WORKFLOW CALLED             │              │              │
 ├─────────────────────────────┼──────────────┼──────────────┤
-│ Reusable workflow           │ android-     │ release-     │
-│                             │ variants@v2  │ orchestr@v2  │
+│ Forge CI workflow           │ build-gradle-│ release-     │
+│                             │ android      │ orchestrator │
 ├─────────────────────────────┼──────────────┼──────────────┤
 │ CONFIGURATION               │              │              │
 ├─────────────────────────────┼──────────────┼──────────────┤
 │ Config source               │ Inline       │ artifacts.yml│
-│ Java version                │ 21 (zulu)    │ 21 (file)    │
+│ Java version                │ Image JDK    │ Image JDK    │
 │ Product flavor              │ demo         │ demo (file)  │
 ├─────────────────────────────┼──────────────┼──────────────┤
 │ BUILDS GENERATED            │              │              │
 ├─────────────────────────────┼──────────────┼──────────────┤
-│ Debug APK                   │ ✓            │ ✗            │
+│ Debug APK                   │ ✗            │ ✗            │
 │ Release APK                 │ ✓            │ ✓            │
 │ AAB (App Bundle)            │ ✓            │ ✓            │
-│ Total artifacts             │ 3            │ 2            │
+│ Total artifacts             │ 2            │ 2            │
 ├─────────────────────────────┼──────────────┼──────────────┤
 │ ARTIFACT FEATURES           │              │              │
 ├─────────────────────────────┼──────────────┼──────────────┤
-│ Date stamping               │ ✓            │ ✗            │
+│ Date stamping               │ ✗            │ ✗            │
 │ Custom prefix               │ ✓            │ ✗            │
 │ Flavor in name              │ ✓            │ ✗            │
-│ Example name                │ 2025-01-15-  │ Release      │
-│                             │ testing_     │ asset        │
-│                             │ store-app-   │              │
-│                             │ demo-APK     │              │
+│ Example name                │ snapshot -   │ Release      │
+│                             │ wallet-app-  │ asset        │
+│                             │ android -    │              │
+│                             │ demo - APK   │              │
+│                             │ release      │              │
 ├─────────────────────────────┼──────────────┼──────────────┤
 │ SECURITY                    │              │              │
 ├─────────────────────────────┼──────────────┼──────────────┤
-│ Android signing             │ ✗            │ ✓            │
+│ Android signing             │ ✓            │ ✓            │
 │ GPG signing                 │ ✗            │ ✓            │
-│ SBOM                        │ ✗            │ ✓            │
+│ SBOM                        │ Build        │ ✓            │
 │ SLSA attestation            │ ✗            │ ✓            │
 │ Checksums                   │ ✗            │ ✓            │
 ├─────────────────────────────┼──────────────┼──────────────┤
@@ -197,17 +198,18 @@ This project uses two main workflows for building and releasing Android applicat
 │ STORAGE                     │              │              │
 ├─────────────────────────────┼──────────────┼──────────────┤
 │ Location                    │ Actions      │ Releases     │
+│ Google Play internal track  │ ✓            │ ✓            │
 │ Retention                   │ 7 days       │ Permanent    │
 │ Public access               │ ✗            │ ✓            │
 ├─────────────────────────────┼──────────────┼──────────────┤
 │ PERMISSIONS                 │              │              │
 ├─────────────────────────────┼──────────────┼──────────────┤
 │ contents: write             │ ✗            │ ✓            │
-│ packages: write             │ ✓            │ ✓            │
+│ packages: write             │ ✗            │ ✓            │
 │ id-token: write             │ ✗            │ ✓            │
-│ attestations: write         │ ✗            │ ✓            │
-│ security-events: write      │ ✗            │ ✓            │
-│ actions: read               │ ✗            │ ✓            │
+│ attestations: write         │ ✗            │ ✗            │
+│ security-events: write      │ ✗            │ ✗            │
+│ actions: read               │ ✓            │ ✓            │
 ├─────────────────────────────┼──────────────┼──────────────┤
 │ USE CASE                    │              │              │
 ├─────────────────────────────┼──────────────┼──────────────┤
@@ -226,7 +228,7 @@ This project uses two main workflows for building and releasing Android applicat
 
 ## Workflows in Detail
 
-### 1. release-dev-workflow.yml
+### 1. release-snapshot-workflow.yml
 
 **Purpose:** Create test builds for internal QA and development testing.
 
@@ -237,28 +239,27 @@ This project uses two main workflows for building and releasing Android applicat
 
 **What it builds:**
 
-- Debug APK (unsigned, debuggable)
-- Release APK (unsigned)
-- AAB (Android App Bundle, unsigned)
+- Release APK (signed)
+- AAB (Android App Bundle, signed)
 
 **Where artifacts go:**
 
 - GitHub Actions → Artifacts tab
 - Retention: 7 days
 - Access: Team members only
+- The AAB is also uploaded to the Google Play internal track
 
 **Artifact naming:**
 
 ```text
-2025-01-15 - testing_store - wallet-app - demo - APK debug
-2025-01-15 - testing_store - wallet-app - demo - APK release
-2025-01-15 - testing_store - wallet-app - demo - AAB release
+snapshot - wallet-app-android - demo - APK release
+snapshot - wallet-app-android - demo - AAB release
 ```
 
 **How to use:**
 
 1. Go to GitHub Actions tab
-2. Select "Release Dev Workflow"
+2. Select "Release Snapshot Workflow"
 3. Click "Run workflow" button
 4. Wait 5-10 minutes
 5. Download artifacts from the workflow run
@@ -278,12 +279,13 @@ This project uses two main workflows for building and releasing Android applicat
 
 **When it runs:**
 
-- Automatically when you push a version tag
+- Automatically when you push a signed release-request tag; the release
+  creates the final `vX.Y.Z` tag itself
 - Examples:
-  - `v1.0.0` (stable release)
-  - `v1.0.0-alpha.1` (alpha release)
-  - `v1.0.0-beta.1` (beta release)
-  - `v1.0.0-rc.1` (release candidate)
+  - `release-request/v1.0.0` (stable release)
+  - `release-request/v1.0.0-alpha.1` (alpha release)
+  - `release-request/v1.0.0-beta.1` (beta release)
+  - `release-request/v1.0.0-rc.1` (release candidate)
 
 **What it builds:**
 
@@ -304,19 +306,23 @@ This project uses two main workflows for building and releasing Android applicat
 4. Creates SLSA attestation
 5. Generates checksums (SHA256)
 6. Creates GitHub Release with all artifacts
+7. Uploads the AAB to the Google Play internal track
 
 **How to use:**
 
 1. Ensure code is ready for release
-2. Create and push version tag:
+
+2. Create and push a signed release-request tag:
 
    ```bash
-   git tag -s v1.0.0 -m "Release v1.0.0"
-   git push origin v1.0.0
+   git tag -s release-request/v1.0.0 -m "Release v1.0.0"
+   git push origin release-request/v1.0.0
    ```
 
 3. Wait 15-25 minutes
+
 4. GitHub Release is created automatically
+
 5. Download APK/AAB from Releases page
 
 **Use cases:**
@@ -330,7 +336,7 @@ This project uses two main workflows for building and releasing Android applicat
 
 ## Artifact Distribution
 
-### release-dev-workflow Artifacts
+### release-snapshot-workflow Artifacts
 
 **Storage:** GitHub Actions Artifacts tab
 
@@ -365,54 +371,53 @@ This project uses two main workflows for building and releasing Android applicat
 
 ## Play Store Publishing
 
-**Important:** Neither workflow automatically publishes to Google Play Store.
+**Important:** Both workflows upload the signed AAB of
+`se.digg.wallet.demo` to the Google Play **internal** track, with
+status `completed`. Neither publishes to the production track.
 
-### Manual Play Store Publishing Process
+### Promoting a Release to Production
 
-1. **Create production release:**
+1. **Create the release:**
 
    ```bash
-   git tag -s v1.0.0 -m "Release v1.0.0"
-   git push origin v1.0.0
+   git tag -s release-request/v1.0.0 -m "Release v1.0.0"
+   git push origin release-request/v1.0.0
    ```
 
-2. **Wait for release-workflow to complete** (~15-25 minutes)
+2. **Wait for release-workflow to complete** (~15-25 minutes); the AAB
+   is then on the internal track
 
-3. **Download AAB file:**
-   - Go to GitHub Releases
-   - Find your version (v1.0.0)
-   - Download the `.aab` file
-
-4. **Upload to Play Console:**
+3. **Promote in Play Console:**
    - Go to Google Play Console
    - Select your app
-   - Navigate to: Production → Create new release
-   - Upload the AAB file
+   - Open the internal track release of that version
+   - Promote it to production
    - Fill in release notes
    - Submit for review
 
-5. **Wait for Google review** (typically 1-3 days)
+4. **Wait for Google review** (typically 1-3 days)
 
 ---
 
 ## Configuration Files
 
-### `.github/workflows/release-dev-workflow.yml`
+### `.github/workflows/release-snapshot-workflow.yml`
 
 Configures development builds:
 
 ```yaml
 with:
-  java-version: "21"
-  jdk-distribution: "zulu"
-  build-module: "app"
-  product-flavor: "demo"
-  build-types: "debug,release"
+  build-module: app
+  product-flavor: demo
+  build-types: release
   include-aab: true
-  artifact-name-prefix: "testing_store"
-  include-date-stamp: true
-  enable-signing: false  # No signing for dev builds
+  enable-signing: true
+  artifact-name-prefix: snapshot
+  include-date-stamp: false
 ```
+
+The JDK comes from the forge-ci Android runtime image; the app compiles
+with the Gradle toolchain the build sets (`jvmToolchain`).
 
 ### `.github/workflows/release-workflow.yml`
 
@@ -420,38 +425,44 @@ Configures production releases:
 
 ```yaml
 with:
-  artifacts-config: .github/artifacts.yml
-  release.attachartifacts: |
-    app/build/outputs/apk/demo/release/*.apk
-    app/build/outputs/bundle/demoRelease/*.aab
+  artifacts-config: .forge-ci/artifacts.yml
+  release-publisher: github-cli
 ```
 
-### `.github/artifacts.yml`
+### `.forge-ci/artifacts.yml`
 
 Defines build configuration for releases:
 
 ```yaml
 artifacts:
-  - name: wallet-android
-    project-type: gradle
+  - name: wallet-android-demo
+    project-type: gradle-android
     working-directory: .
     build-type: application
+    sboms: build
+    publish-to:
+      - google-play
     config:
       java-version: 21
-      gradle-tasks: build assembleDemoRelease bundleDemoRelease
       build-module: app
-      gradle-version-file: app/build.gradle.kts
+      product-flavor: demo
+      build-types: release
+      gradle-version-file: gradle.properties
+      enable-android-signing: true
+      package-name: se.digg.wallet.demo
+      google-play-track: internal
+      google-play-status: completed
 ```
 
 ---
 
 ## Security Features
 
-### Development Builds (release-dev-workflow)
+### Development Builds (release-snapshot-workflow)
 
-- ✗ No Android app signing
+- ✓ Android app signing (keystore), as Google Play requires
 - ✗ No GPG signing
-- ✗ No SBOM
+- ✓ Build SBOM only (an Actions artifact)
 - ✗ No SLSA attestation
 - ✗ No checksums
 
@@ -480,10 +491,18 @@ Configure these in GitHub Settings → Secrets:
 - `ANDROID_KEY_ALIAS` - Key alias
 - `ANDROID_KEY_PASSWORD` - Key password
 
+### Release signing and publishing
+
+- `RELEASE_TOKEN` - Pushes the release commit and tag
+- `RELEASE_GPG_PRIVATE_KEY` - GPG key that signs the release files, commit and tag
+- `RELEASE_GPG_PASSPHRASE` - Passphrase of that key
+- `RELEASE_GPG_PUBLIC_KEY` - Public half of that key
+- `SECRETS_PROPERTIES_BASE64` - Base64-encoded `secrets.properties` for the build
+- `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON` - Uploads the AAB to Google Play
+
 ### Optional secrets
 
-- `GPG_SECRET_KEY` - For GPG artifact signing
-- `GPG_PASSPHRASE` - GPG passphrase
+- `CODE_SCANNING_TOKEN` - Uploads scan results to Code Scanning
 
 ---
 
@@ -491,15 +510,14 @@ Configure these in GitHub Settings → Secrets:
 
 ### Development workflow
 
-- Use release-dev-workflow frequently for testing
-- Always test debug builds before creating release
+- Use release-snapshot-workflow frequently for testing
+- Always test snapshot builds before creating a release
 - Keep artifact retention at 7 days to save storage
 
 ### Release workflow
 
 - Always create signed tags for releases
 - Follow semantic versioning (v1.0.0, v1.1.0, v2.0.0)
-- Update CHANGELOG before tagging
 - Test thoroughly before creating release tag
 - Use pre-release tags for testing (v1.0.0-rc.1)
 
@@ -518,14 +536,14 @@ Configure these in GitHub Settings → Secrets:
 
 ```bash
 # Manual trigger via GitHub UI
-GitHub Actions → Release Dev Workflow → Run workflow
+GitHub Actions → Release Snapshot Workflow → Run workflow
 ```
 
 ### Create production release
 
 ```bash
-git tag -s v1.0.0 -m "Release v1.0.0"
-git push origin v1.0.0
+git tag -s release-request/v1.0.0 -m "Release v1.0.0"
+git push origin release-request/v1.0.0
 ```
 
 ### Download dev builds
@@ -543,7 +561,7 @@ Repository → Releases → Version → Assets
 ### Publish to Play Store
 
 ```text
-Releases → Download AAB → Play Console → Upload
+Play Console → Internal testing → the release whose version matches the tag → Promote release to Production
 ```
 
 ---
@@ -552,5 +570,5 @@ Releases → Download AAB → Play Console → Upload
 
 - [Android Gradle Plugin Documentation](https://developer.android.com/build)
 - [Google Play Console](https://play.google.com/console)
-- [Reusable CI Documentation](https://github.com/diggsweden/reusable-ci)
+- [Forge CI Documentation](https://github.com/diggsweden/forge-ci)
 - [Semantic Versioning](https://semver.org/)
