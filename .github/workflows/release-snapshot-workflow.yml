@@ -2,7 +2,10 @@
 #
 # SPDX-License-Identifier: CC0-1.0
 
-name: Release Dev Workflow
+# Builds the signed demo release of a branch and uploads its AAB to the
+# Google Play internal track: no version bump, no changelog, no GitHub
+# release. Triggered manually, on the branch to build.
+name: Release Snapshot Workflow
 
 on:
   workflow_dispatch:
@@ -13,7 +16,7 @@ permissions:
 jobs:
   # Build Android app with signing
   build:
-    uses: diggsweden/reusable-ci/.github/workflows/build-gradle-android.yml@dc5d89991e5013e2f59d19e282a9220fedda539a # main (setup-android v4)
+    uses: diggsweden/forge-ci/.github/workflows/build-gradle-android.yml@9ea1e2442619cf55ad54b594a2661a4b80c57582 # v0.96.4
     permissions:
       contents: read
     secrets:
@@ -23,26 +26,27 @@ jobs:
       ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
       SECRETS_PROPERTIES_BASE64: ${{ secrets.SECRETS_PROPERTIES_BASE64 }}
     with:
-      reusable-ci-ref: dc5d89991e5013e2f59d19e282a9220fedda539a
-      java-version: "21"
+      runtime-image: ghcr.io/diggsweden/forge-ci-runtime-android-35@sha256:8b4f75c2d61d6bcf19cc3d3a89b800bcf137e905166e7fac3d6ec7d0b670c958 # v0.96.4
       build-module: app
       product-flavor: demo
       build-types: release
       include-aab: true
       enable-signing: true
-      artifact-name-prefix: dev
+      artifact-name-prefix: snapshot
       include-date-stamp: false
 
   # Publish to Google Play internal track
   publish-google-play:
     needs: build
-    uses: diggsweden/reusable-ci/.github/workflows/publish-google-play.yml@dc5d89991e5013e2f59d19e282a9220fedda539a # main (setup-android v4)
+    uses: diggsweden/forge-ci/.github/workflows/publish-google-play.yml@9ea1e2442619cf55ad54b594a2661a4b80c57582 # v0.96.4
     permissions:
+      actions: read
       contents: read
     secrets:
       GOOGLE_PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
     with:
-      reusable-ci-ref: dc5d89991e5013e2f59d19e282a9220fedda539a
+      runtime-image: ghcr.io/diggsweden/forge-ci-runtime-base@sha256:a76ffe677601fcd1c9ff5efca146e141b5394ffe33de7d316f5e6fd1a773b23b # v0.96.4
+      branch: ${{ github.ref }}
       aab-artifact-name: ${{ needs.build.outputs.aab-name }}
       package-name: "se.digg.wallet.demo"
       track: "internal"
