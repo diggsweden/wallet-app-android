@@ -16,7 +16,7 @@ permissions:
 jobs:
   # Build Android app with signing
   build:
-    uses: diggsweden/forge-ci/.github/workflows/build-gradle-android.yml@9ea1e2442619cf55ad54b594a2661a4b80c57582 # v0.96.4
+    uses: diggsweden/forge-ci/.github/workflows/build-gradle-android.yml@2e8d94e287335b5cb6c506fd1cdb504dc21ea4f0 # v0.96.6
     permissions:
       contents: read
     secrets:
@@ -26,7 +26,7 @@ jobs:
       ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
       SECRETS_PROPERTIES_BASE64: ${{ secrets.SECRETS_PROPERTIES_BASE64 }}
     with:
-      runtime-image: ghcr.io/diggsweden/forge-ci-runtime-android-35@sha256:8b4f75c2d61d6bcf19cc3d3a89b800bcf137e905166e7fac3d6ec7d0b670c958 # v0.96.4
+      runtime-image: ghcr.io/diggsweden/forge-ci-runtime-android-35:v0.96.6@sha256:d670f984ac3586e149e044a63147a1c0a4adf3d85253e99d715b914d7d0f3797
       build-module: app
       product-flavor: demo
       build-types: release
@@ -38,14 +38,14 @@ jobs:
   # Publish to Google Play internal track
   publish-google-play:
     needs: build
-    uses: diggsweden/forge-ci/.github/workflows/publish-google-play.yml@9ea1e2442619cf55ad54b594a2661a4b80c57582 # v0.96.4
+    uses: diggsweden/forge-ci/.github/workflows/publish-google-play.yml@2e8d94e287335b5cb6c506fd1cdb504dc21ea4f0 # v0.96.6
     permissions:
       actions: read
       contents: read
     secrets:
       GOOGLE_PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
     with:
-      runtime-image: ghcr.io/diggsweden/forge-ci-runtime-base@sha256:a76ffe677601fcd1c9ff5efca146e141b5394ffe33de7d316f5e6fd1a773b23b # v0.96.4
+      runtime-image: ghcr.io/diggsweden/forge-ci-runtime-base:v0.96.6@sha256:2ce5cfb7da3ddfc20c7246f63af07e155102eb90c17352061a71e75dd088e397
       branch: ${{ github.ref }}
       aab-artifact-name: ${{ needs.build.outputs.aab-name }}
       package-name: "se.digg.wallet.demo"
