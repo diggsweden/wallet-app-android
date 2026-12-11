@@ -4,7 +4,6 @@
 
 package se.digg.wallet.core.logging
 
-import java.io.File
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.time.Duration
@@ -20,22 +19,20 @@ import se.wallet.client.gateway.client.NetworkError
 import se.wallet.client.gateway.client.NetworkResult
 import se.wallet.client.gateway.models.ClientLogRequest
 
-data class PendingLog(val request: ClientLogRequest, val file: File? = null)
-
 @Singleton
 class LogQueue @Inject constructor(
     private val sender: LogSender,
     private val config: RemoteLogConfig,
     @ApplicationScope scope: CoroutineScope,
 ) {
-    private val queue = ArrayDeque<PendingLog>()
+    private val queue = ArrayDeque<ClientLogRequest>()
     private val wakeUp = Channel<Unit>(Channel.CONFLATED)
 
     init {
         scope.launch { wakeUp.consumeEach { drain() } }
     }
 
-    fun enqueue(log: PendingLog) {
+    fun enqueue(log: ClientLogRequest) {
         synchronized(queue) {
             if (queue.size >= config.maxQueued) queue.removeFirst()
             queue.addLast(log)
@@ -47,14 +44,13 @@ class LogQueue @Inject constructor(
         var attempt = 0
         while (true) {
             val next = synchronized(queue) { queue.firstOrNull() } ?: return
-            val result = sender.send(next.request)
+            val result = sender.send(next)
             if (result is NetworkResult.Failure && result.error.isRetryable()) {
                 delay(backoff(attempt++))
                 continue
             }
             attempt = 0
             synchronized(queue) { queue.remove(next) }
-            next.file?.delete()
         }
     }
 

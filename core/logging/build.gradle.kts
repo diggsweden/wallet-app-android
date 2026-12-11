@@ -20,8 +20,6 @@ dependencies {
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
-    testImplementation(libs.ktor.mock)
-    testImplementation(libs.robolectric)
 }
 
 tasks.withType<Test> {

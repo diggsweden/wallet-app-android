@@ -4,7 +4,4 @@
 
 package se.digg.wallet.core.logging
 
-data class RemoteLogConfig(val enabled: Boolean,
-    val minPriority: Int,
-    val maxQueued: Int = 200,
-)
+data class RemoteLogConfig(val enabled: Boolean, val minPriority: Int, val maxQueued: Int = 200)

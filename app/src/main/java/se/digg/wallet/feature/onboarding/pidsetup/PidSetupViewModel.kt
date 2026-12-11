@@ -56,15 +56,17 @@ class PidSetupViewModel @Inject constructor(
 
     fun getCredentialOffer() {
         viewModelScope.launch {
+            Timber.i("Fetching the PID credential offer")
             try {
                 val credentialOffer =
                     generateCredentialOffer() ?: generateOfferInBrowser() ?: return@launch
 
+                Timber.i("Credential offer fetched")
                 _effects.emit(
                     PidSetupUiEffect.OnCredentialOfferFetched(credentialOffer = credentialOffer),
                 )
             } catch (e: Exception) {
-                Timber.d("Credential offer not fetched - ${e.message}")
+                Timber.e(e, "Credential offer not fetched")
                 _uiState.value = PidSetupUiState.Error
             }
         }
@@ -81,7 +83,7 @@ class PidSetupViewModel @Inject constructor(
 
         response.credentialsOffer
     } catch (e: Exception) {
-        Timber.d("generateCredentialOffer failed: ${e.message}")
+        Timber.w(e, "generateCredentialOffer failed, trying the browser")
         null
     }
 
@@ -93,7 +95,7 @@ class PidSetupViewModel @Inject constructor(
             )
     ) {
         WebAuthResult.Cancelled -> {
-            Timber.d("Web authentication cancelled")
+            Timber.i("Web authentication cancelled")
             null
         }
 
@@ -102,7 +104,7 @@ class PidSetupViewModel @Inject constructor(
         }
 
         is WebAuthResult.Success -> {
-            Timber.d("Web authentication succeeded")
+            Timber.i("Web authentication succeeded")
             if (Url(result.callbackUri).parameters["credential_offer"] == null) {
                 throw IllegalStateException("credential offer query parameter missing")
             }

@@ -49,7 +49,9 @@ class AppSetupViewModel @Inject constructor(
         _uiState.value = AppSetupUiState.Loading
         viewModelScope.launch {
             try {
-                when (appSetupService.resolveStartDestination()) {
+                val destination = appSetupService.resolveStartDestination()
+                Timber.i("Start destination: %s", destination)
+                when (destination) {
                     StartDestination.Intro -> {
                         _effects.send(AppSetupUiEffect.NavigateToIntro)
                     }
@@ -64,7 +66,7 @@ class AppSetupViewModel @Inject constructor(
                     }
                 }
             } catch (e: Exception) {
-                Timber.d("AppSetupViewModel - Start check error: ${e.message}")
+                Timber.e(e, "Start check error")
                 _uiState.value = AppSetupUiState.Error(message = e.message)
             }
         }

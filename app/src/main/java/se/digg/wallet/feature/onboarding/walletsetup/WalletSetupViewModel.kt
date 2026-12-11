@@ -8,11 +8,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
-import kotlin.random.Random
-import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -62,16 +59,17 @@ class WalletSetupViewModel @Inject constructor(
             val steps = SetupStep.entries.dropWhile { it != startStep }
             for (step in steps) {
                 _uiState.value = WalletSetupUiState.InProgress(step)
+                Timber.i("Step %s", step)
                 try {
                     executeStep(step)
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: AppException) {
-                    Timber.d(e, "WalletSetupViewModel - Step $step failed")
+                    Timber.e(e, "Step %s failed", step)
                     _uiState.value = WalletSetupUiState.Failed(step, e.error.toUiModel())
                     return@launch
                 } catch (e: Exception) {
-                    Timber.d(e, "WalletSetupViewModel - Step $step failed")
+                    Timber.e(e, "Step %s failed", step)
                     _uiState.value = WalletSetupUiState.Failed(step, unexpectedErrorUiModel)
                     return@launch
                 }

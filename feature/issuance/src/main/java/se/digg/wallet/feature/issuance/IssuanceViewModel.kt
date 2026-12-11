@@ -85,7 +85,7 @@ class IssuanceViewModel @AssistedInject constructor(
             try {
                 store.deleteKey(keyId)
             } catch (e: Exception) {
-                Timber.d(e, "IssuanceViewModel: Failed to delete pending proof key")
+                Timber.w(e, "Failed to delete pending proof key")
             }
         }
     }
@@ -105,6 +105,7 @@ class IssuanceViewModel @AssistedInject constructor(
         while (true) {
             _uiState.value = IssuanceState.AtStep(step)
             currentCoroutineContext().ensureActive()
+            Timber.i("Step %s", step::class.simpleName)
 
             val next = try {
                 if (step.isInterruptible) {
@@ -117,7 +118,7 @@ class IssuanceViewModel @AssistedInject constructor(
                 }
             } catch (e: Exception) {
                 currentCoroutineContext().ensureActive()
-                Timber.d(e, "IssuanceViewModel: ${step::class.simpleName} failed")
+                Timber.e(e, "%s failed", step::class.simpleName)
                 _uiState.value = IssuanceState.Failed(at = step, cause = e)
                 return
             }

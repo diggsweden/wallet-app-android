@@ -22,23 +22,15 @@ class ClientLogFactory @Inject constructor(
     private val sessionId = UUID.randomUUID().toString().take(8)
     private val sequence = AtomicLong()
 
-    fun create(
-        priority: Int,
-        tag: String?,
-        message: String,
-        t: Throwable?,
-        thread: Thread = Thread.currentThread(),
-        fatal: Boolean = false,
-    ): ClientLogRequest {
+    fun create(priority: Int, tag: String?, message: String, t: Throwable?): ClientLogRequest {
         val stack = t?.let(formatter::format)
         val header = listOfNotNull(
             "ts=${clock.instant().truncatedTo(ChronoUnit.MILLIS)}",
             "sid=$sessionId",
             "seq=${sequence.incrementAndGet()}",
             stack?.let { "fp=${it.fingerprint}" },
-            "thr=${thread.name.withoutSpaces()}",
+            "thr=${Thread.currentThread().name.withoutSpaces()}",
             tag?.let { "tag=${it.withoutSpaces()}" },
-            "fatal=1".takeIf { fatal },
         ).joinToString(" ")
         val text = LogRedactor.redact(t?.let { message.withoutStackTrace(it) } ?: message)
         val body = listOf(header, text, stack?.text.orEmpty())

@@ -10,14 +10,10 @@ import timber.log.Timber
 class LoggingSetup @Inject constructor(
     private val config: RemoteLogConfig,
     private val remoteLogTree: RemoteLogTree,
-    private val crashRecorder: CrashRecorder,
-    private val logQueue: LogQueue,
 ) {
     fun init(isDebug: Boolean) {
         if (isDebug) Timber.plant(Timber.DebugTree())
         if (!config.enabled) return
         Timber.plant(remoteLogTree)
-        crashRecorder.pending().forEach(logQueue::enqueue)
-        crashRecorder.install()
     }
 }

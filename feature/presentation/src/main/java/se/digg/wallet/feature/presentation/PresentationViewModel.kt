@@ -47,6 +47,12 @@ class PresentationViewModel @Inject constructor(
             try {
                 val resolved = presentationService.resolve(fullUri)
                 request = resolved
+                Timber.i(
+                    "Request from %s: %d required, %d optional",
+                    resolved.verifier.name,
+                    resolved.requiredItems.size,
+                    resolved.optionalItems.size,
+                )
                 _uiState.value = PresentationUiState.PresentClaims(
                     verifier = resolved.verifier,
                     certificate = resolved.accessCertificate,
@@ -55,7 +61,7 @@ class PresentationViewModel @Inject constructor(
                     isEncrypted = resolved.encryption != null,
                 )
             } catch (e: Exception) {
-                Timber.d("PresentationViewModel - Resolve error: ${e.message}")
+                Timber.e(e, "Resolve error")
                 _uiState.value = PresentationUiState.Error(message = e.message)
             }
         }
@@ -86,6 +92,7 @@ class PresentationViewModel @Inject constructor(
         itemsToDisclose = (request.requiredItems + request.optionalItems)
             .filter { it.id in sharedIds }
         reviewState = claims
+        Timber.i("Accepted, sharing %d items", itemsToDisclose.size)
         _uiState.value = PresentationUiState.EnterPin()
     }
 
@@ -113,10 +120,12 @@ class PresentationViewModel @Inject constructor(
 
                 when (result) {
                     is PresentationResult.Redirect -> {
+                        Timber.i("Shared, redirecting to the verifier")
                         _effects.emit(OpenUrl(result.uri))
                     }
 
                     is PresentationResult.Success -> {
+                        Timber.i("Shared")
                         _uiState.value = PresentationUiState.ShareSuccess(
                             verifierName = request.verifier.name,
                             sharedCredentials = sharedCredentials,
@@ -124,10 +133,10 @@ class PresentationViewModel @Inject constructor(
                     }
                 }
             } catch (e: OpaqueException.CryptoException) {
-                Timber.d("PresentationViewModel - Wrong PIN: ${e.message}")
+                Timber.w(e, "Wrong PIN")
                 _uiState.value = PresentationUiState.EnterPin(isWrongPin = true)
             } catch (e: Exception) {
-                Timber.d("PresentationViewModel - Presentation error: ${e.message}")
+                Timber.e(e, "Presentation error")
                 _uiState.value = PresentationUiState.Error(message = e.message)
             }
         }
