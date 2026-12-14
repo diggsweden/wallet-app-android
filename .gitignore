@@ -36,4 +36,8 @@ google-services.json
 
 # Secrets
 secrets.properties
+
+# Personal agent overrides
 .claude
+CLAUDE.local.md
+AGENTS.override.md
