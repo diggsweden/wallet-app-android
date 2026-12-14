@@ -86,7 +86,10 @@ object KeystoreManager {
         }
     }
 
-    /** Deletes all wallet keys stored in [ANDROID_KEYSTORE] across all [KeyAlias] entries. */
+    /**
+     * Deletes all wallet keys stored in [ANDROID_KEYSTORE] across all [KeyAlias] entries,
+     * except the database key, which the open database still needs after a wallet reset.
+     */
     suspend fun removeAllKeys() = withContext(Dispatchers.IO) {
         val keyStore = KeyStore.getInstance(ANDROID_KEYSTORE).apply {
             load(null)
@@ -98,7 +101,7 @@ object KeystoreManager {
         var firstError: Throwable? = null
         val knownAliases = KeyAlias.entries.map { it.value }
         val storedAliases = runCatching { keyStore.aliases().toList() }.getOrElse { emptyList() }
-        val aliases = (knownAliases + storedAliases).distinct()
+        val aliases = (knownAliases + storedAliases).distinct() - KeystoreWrappingKeyStore.ALIAS
 
         for (alias in aliases) {
             val error = deleteAlias(keyStore, alias)
