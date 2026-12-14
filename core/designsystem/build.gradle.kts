@@ -11,6 +11,7 @@ android {
 }
 
 dependencies {
+    api(libs.wallet.design.tokens)
     implementation(project(":core:common"))
     implementation(project(":core:model"))
     implementation(libs.bundles.images)

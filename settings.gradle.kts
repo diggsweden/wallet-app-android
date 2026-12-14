@@ -24,6 +24,10 @@ plugins {
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
+        exclusiveContent {
+            forRepository { mavenLocal() }
+            filter { includeModule("se.digg.wallet", "wallet-design-tokens") }
+        }
         google()
         mavenCentral()
         maven {

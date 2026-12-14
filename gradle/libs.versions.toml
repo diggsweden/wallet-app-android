@@ -35,6 +35,7 @@ aboutLibraries = "15.3.0"
 kotlinter = "5.7.0"
 eudiSDJWT = "0.21.0"
 accessMechanism = "0.0.7-SNAPSHOT"
+walletDesignTokens = "0.1.0-SNAPSHOT"
 material3 = "1.5.0"
 camerax = "1.7.0"
 mlkitBarcodeScanning = "17.3.0"
@@ -122,6 +123,7 @@ hilt-android-testing = { module = "com.google.dagger:hilt-android-testing", vers
 hilt-navigation-compose = { module = "androidx.hilt:hilt-navigation-compose", version.ref = "hiltNavigationCompose" }
 
 accessMechanism = { group = "se.digg.wallet", name = "access-mechanism", version.ref = "accessMechanism" }
+wallet-design-tokens = { group = "se.digg.wallet", name = "wallet-design-tokens", version.ref = "walletDesignTokens" }
 androidx-compose-material3 = { group = "androidx.compose.material3", name = "material3", version.ref = "material3" }
 
 # Camera
