@@ -30,6 +30,7 @@ dependencies {
     implementation(project(":core:model"))
 
     implementation(libs.kotlinx.serialization.json)
+    implementation(libs.sqlcipher.android)
 
     testImplementation(libs.junit)
     testImplementation(libs.androidx.junit)
