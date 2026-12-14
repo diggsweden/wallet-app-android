@@ -8,7 +8,9 @@ version = 1
 path = [
     ".gommitlint.yaml",
     ".gitignore",
+    "AGENTS.md",
     "CHANGELOG.md",
+    "CLAUDE.md",
     "README.md",
     "app/.gitignore",
     "app/proguard-rules.pro",
