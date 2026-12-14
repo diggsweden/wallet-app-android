@@ -28,9 +28,11 @@ android {
 
 dependencies {
     implementation(project(":core:model"))
+    implementation(project(":core:crypto"))
 
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.sqlcipher.android)
+    implementation(libs.timber)
 
     testImplementation(libs.junit)
     testImplementation(libs.androidx.junit)

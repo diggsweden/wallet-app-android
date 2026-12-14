@@ -23,7 +23,8 @@ object DatabaseModule {
             context,
             AppDatabase::class.java,
             "app-db",
-        ).addMigrations(AppDatabase.MIGRATION_4_5, AppDatabase.MIGRATION_6_7)
+        ).openHelperFactory(EncryptedOpenHelperFactory(keyFileName = "app-db.key"))
+        .addMigrations(AppDatabase.MIGRATION_4_5, AppDatabase.MIGRATION_6_7)
         .build()
 
     @Provides
