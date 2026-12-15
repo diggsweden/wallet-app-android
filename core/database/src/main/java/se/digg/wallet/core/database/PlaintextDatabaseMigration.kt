@@ -27,7 +27,7 @@ internal fun encryptPlaintextDatabase(databaseFile: File, passphrase: ByteArray)
         databaseFile.path,
         "",
         null,
-        SQLiteDatabase.OPEN_READWRITE,
+        SQLiteDatabase.OPEN_READWRITE or SQLiteDatabase.CREATE_IF_NECESSARY,
         null,
         null,
     )
