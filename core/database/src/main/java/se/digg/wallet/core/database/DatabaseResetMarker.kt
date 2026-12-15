@@ -4,11 +4,10 @@
 
 package se.digg.wallet.core.database
 
-import android.content.Context
 import java.io.File
 
-class DatabaseResetMarker(context: Context, fileName: String) {
-    private val file by lazy { File(context.noBackupFilesDir, fileName) }
+class DatabaseResetMarker(file: () -> File) {
+    private val file by lazy(file)
 
     fun set() {
         file.createNewFile()
