@@ -38,7 +38,6 @@ import se.digg.wallet.core.common.utils.getDeviceInfo
 import se.digg.wallet.core.designsystem.component.CollapsingTitleScaffold
 import se.digg.wallet.core.designsystem.component.PrimaryButton
 import se.digg.wallet.core.designsystem.component.WalletListItem
-import se.digg.wallet.core.designsystem.theme.Error
 import se.digg.wallet.core.designsystem.utils.PreviewsWallet
 import se.digg.wallet.core.designsystem.utils.WalletPreview
 
@@ -260,7 +259,9 @@ private fun SettingsContent(
                         showSignOutDialog = false
                         onLogoutClick.invoke()
                     },
-                    colors = ButtonDefaults.textButtonColors(contentColor = Error),
+                    colors = ButtonDefaults.textButtonColors(
+                        contentColor = MaterialTheme.colorScheme.error,
+                    ),
                 ) {
                     Text(text = stringResource(R.string.settings_logout))
                 }
@@ -286,7 +287,9 @@ private fun SettingsContent(
             confirmButton = {
                 TextButton(
                     onClick = onLogoutClick,
-                    colors = ButtonDefaults.textButtonColors(contentColor = Error),
+                    colors = ButtonDefaults.textButtonColors(
+                        contentColor = MaterialTheme.colorScheme.error,
+                    ),
                 ) {
                     Text(text = stringResource(R.string.generic_retry))
                 }

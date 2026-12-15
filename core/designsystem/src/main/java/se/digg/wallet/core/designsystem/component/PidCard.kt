@@ -13,12 +13,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
@@ -28,54 +29,51 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Date
 import se.digg.wallet.core.designsystem.R
-import se.digg.wallet.core.designsystem.theme.Brown100
-import se.digg.wallet.core.designsystem.theme.Brown70
-import se.digg.wallet.core.designsystem.theme.TextColor
-import se.digg.wallet.core.designsystem.theme.WalletTextStyle
-import se.digg.wallet.core.designsystem.theme.isWalletInDarkTheme
+import se.digg.wallet.core.designsystem.theme.WalletTokens
+import se.digg.wallet.core.designsystem.theme.walletColors
 import se.digg.wallet.core.designsystem.utils.PreviewsWallet
 import se.digg.wallet.core.designsystem.utils.WalletPreview
 
 @Composable
 fun PidCard(issueDate: Date, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val backgroundColor = if (isWalletInDarkTheme()) {
-        Brown100
-    } else {
-        Brown70
-    }
-
+    val colors = MaterialTheme.walletColors.credential
     Card(
+        shape = RoundedCornerShape(WalletTokens.Components.Credential.radius),
         onClick = {
             onClick.invoke()
         },
         colors = CardDefaults.cardColors(
-            containerColor = backgroundColor,
+            containerColor = colors.background,
+            contentColor = colors.foreground,
         ),
         modifier = modifier
             .fillMaxWidth(),
     ) {
         Row(
-            horizontalArrangement = Arrangement.spacedBy(25.dp),
-            modifier = Modifier.padding(horizontal = 34.dp, vertical = 38.dp),
+            horizontalArrangement = Arrangement.spacedBy(WalletTokens.Spacing.xl),
+            modifier = Modifier.padding(WalletTokens.Components.Credential.padding),
         ) {
             Image(
                 painter = painterResource(R.drawable.id_card_24px),
                 contentDescription = null,
                 modifier = Modifier
-                    .background(Color.White, shape = CircleShape)
-                    .padding(12.dp)
+                    .background(colors.badge, shape = CircleShape)
+                    .padding(WalletTokens.Spacing.md)
                     .size(29.dp),
                 contentScale = ContentScale.Fit,
-                colorFilter = ColorFilter.tint(color = TextColor),
+                colorFilter = ColorFilter.tint(color = colors.badgeIcon),
             )
             Column(
-                verticalArrangement = Arrangement.spacedBy(16.dp),
+                verticalArrangement = Arrangement.spacedBy(WalletTokens.Spacing.lg),
             ) {
                 val formattedDate = formatDate(issueDate)
-                Text(stringResource(R.string.dashboard_main_pid_title), style = WalletTextStyle.H5)
+                Text(
+                    stringResource(R.string.dashboard_main_pid_title),
+                    style = MaterialTheme.typography.titleLarge,
+                )
                 Text(
                     stringResource(R.string.dashboard_main_pid_description, formattedDate),
-                    style = WalletTextStyle.BodySM,
+                    style = MaterialTheme.typography.bodyLarge,
                 )
             }
         }

@@ -4,6 +4,10 @@
 
 package se.digg.wallet.core.camera.component
 
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import se.digg.wallet.core.designsystem.theme.walletColors
 
-internal val ScannerOverlayColor = Color.Black.copy(alpha = 0.6f)
+internal val scannerOverlayColor: Color
+    @Composable get() = MaterialTheme.walletColors.system.camera.copy(alpha = 0.6f)

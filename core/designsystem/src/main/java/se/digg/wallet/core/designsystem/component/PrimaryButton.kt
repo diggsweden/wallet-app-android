@@ -15,6 +15,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -25,12 +26,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import se.digg.wallet.core.designsystem.R
-import se.digg.wallet.core.designsystem.theme.ButtonContainerPrimary
-import se.digg.wallet.core.designsystem.theme.ButtonContainerPrimaryDark
-import se.digg.wallet.core.designsystem.theme.ButtonContentPrimary
-import se.digg.wallet.core.designsystem.theme.ButtonContentPrimaryDark
-import se.digg.wallet.core.designsystem.theme.WalletTextStyle
-import se.digg.wallet.core.designsystem.theme.isWalletInDarkTheme
+import se.digg.wallet.core.designsystem.theme.WalletTokens
 import se.digg.wallet.core.designsystem.utils.PreviewsWallet
 import se.digg.wallet.core.designsystem.utils.WalletPreview
 
@@ -47,23 +43,16 @@ fun PrimaryButton(
 ) {
     val haptic = LocalHapticFeedback.current
 
-    val buttonColors = if (isWalletInDarkTheme()) {
-        ButtonDefaults.buttonColors(
-            containerColor = containerColor ?: ButtonContainerPrimaryDark,
-            contentColor = contentColor ?: ButtonContentPrimaryDark,
-        )
-    } else {
-        ButtonDefaults.buttonColors(
-            containerColor = containerColor ?: ButtonContainerPrimary,
-            contentColor = contentColor ?: ButtonContentPrimary,
-        )
-    }
+    val buttonColors = ButtonDefaults.buttonColors(
+        containerColor = containerColor ?: MaterialTheme.colorScheme.primary,
+        contentColor = contentColor ?: MaterialTheme.colorScheme.onPrimary,
+    )
     Column(modifier = modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         Button(
             modifier = Modifier
                 .width(300.dp),
             colors = buttonColors,
-            shape = RoundedCornerShape(10.dp),
+            shape = RoundedCornerShape(WalletTokens.Radius.md),
             onClick = {
                 if (hapticEnabled) {
                     haptic.performHapticFeedback(HapticFeedbackType.Confirm)
@@ -75,16 +64,16 @@ fun PrimaryButton(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(vertical = 12.dp),
+                    .padding(vertical = WalletTokens.Spacing.md),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.Center,
             ) {
                 Text(
                     text = text,
-                    style = WalletTextStyle.BodyMD,
+                    style = MaterialTheme.typography.bodyLarge,
                 )
                 rightIcon?.let {
-                    Spacer(Modifier.width(4.dp))
+                    Spacer(Modifier.width(WalletTokens.Spacing.xs))
                     Icon(
                         painter = painterResource(rightIcon),
                         contentDescription = null,

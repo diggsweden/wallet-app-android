@@ -20,7 +20,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -35,7 +35,7 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import se.digg.wallet.core.designsystem.R
-import se.digg.wallet.core.designsystem.theme.WalletTextStyle
+import se.digg.wallet.core.designsystem.theme.walletColors
 import se.digg.wallet.core.designsystem.utils.PreviewsWallet
 import se.digg.wallet.core.designsystem.utils.WalletPreview
 import se.digg.wallet.core.model.ClaimUiModel
@@ -45,7 +45,7 @@ import se.digg.wallet.core.model.ClaimValue
 fun ClaimItem(
     claim: ClaimUiModel,
     modifier: Modifier = Modifier,
-    labelStyle: TextStyle = WalletTextStyle.H5,
+    labelStyle: TextStyle = MaterialTheme.typography.titleMedium,
 ) {
     Column(modifier = modifier) {
         if (claim.displayName != null) {
@@ -64,7 +64,10 @@ fun ClaimValueContent(value: ClaimValue, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun ClaimContent(value: ClaimValue, textStyle: TextStyle = WalletTextStyle.BodyMD) {
+private fun ClaimContent(
+    value: ClaimValue,
+    textStyle: TextStyle = MaterialTheme.typography.bodyLarge,
+) {
     when (value) {
         is ClaimValue.TextValue -> {
             Text(text = value.value, style = textStyle)
@@ -129,7 +132,11 @@ private fun BooleanClaim(value: Boolean, textStyle: TextStyle) {
         Icon(
             painter = painterResource(if (value) R.drawable.check_circle else R.drawable.cancel),
             contentDescription = null,
-            tint = if (value) Color(0xFF2E7D32) else Color(0xFFC62828),
+            tint = if (value) {
+                MaterialTheme.walletColors.accentTealStrong
+            } else {
+                MaterialTheme.colorScheme.error
+            },
         )
         Text(
             text = stringResource(if (value) R.string.generic_yes else R.string.generic_no),
@@ -160,7 +167,7 @@ private fun ObjectClaim(claims: List<ClaimUiModel>) {
             ClaimItem(
                 claim = child,
                 modifier = Modifier.padding(start = 8.dp),
-                labelStyle = WalletTextStyle.H6,
+                labelStyle = MaterialTheme.typography.titleSmall,
             )
         }
     }
@@ -170,8 +177,12 @@ private const val PREVIEW_PORTRAIT_URI = "data:image/jpeg;base64,portrait"
 private const val PREVIEW_BROKEN_PORTRAIT_URI = "data:image/jpeg;base64,not-an-image"
 
 @OptIn(ExperimentalCoilApi::class)
-private fun portraitPreviewHandler() = AsyncImagePreviewHandler {
-    ColorImage(color = 0xFF3A588A.toInt(), width = 24, height = 32)
+@Composable
+private fun portraitPreviewHandler(): AsyncImagePreviewHandler {
+    val color = MaterialTheme.colorScheme.secondary.toArgb()
+    return AsyncImagePreviewHandler {
+        ColorImage(color = color, width = 24, height = 32)
+    }
 }
 
 @OptIn(ExperimentalCoilApi::class)

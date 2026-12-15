@@ -8,11 +8,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import se.digg.wallet.core.designsystem.theme.WalletTextStyle
 
 @Composable
 fun OnboardingHeader(pageTitle: String, modifier: Modifier = Modifier) {
@@ -21,7 +21,7 @@ fun OnboardingHeader(pageTitle: String, modifier: Modifier = Modifier) {
         Text(
             modifier = Modifier.fillMaxWidth(),
             text = pageTitle,
-            style = WalletTextStyle.H1,
+            style = MaterialTheme.typography.headlineLarge,
         )
         Spacer(Modifier.height(24.dp))
     }

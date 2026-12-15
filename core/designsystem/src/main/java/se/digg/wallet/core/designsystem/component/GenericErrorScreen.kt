@@ -27,6 +27,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -51,12 +52,6 @@ import kotlinx.coroutines.launch
 import se.digg.wallet.core.common.utils.NetworkType
 import se.digg.wallet.core.common.utils.getDeviceInfo
 import se.digg.wallet.core.designsystem.R
-import se.digg.wallet.core.designsystem.theme.Brown100
-import se.digg.wallet.core.designsystem.theme.Brown30
-import se.digg.wallet.core.designsystem.theme.Brown50
-import se.digg.wallet.core.designsystem.theme.Brown70
-import se.digg.wallet.core.designsystem.theme.WalletTextStyle
-import se.digg.wallet.core.designsystem.theme.isWalletInDarkTheme
 import se.digg.wallet.core.designsystem.utils.PreviewsWallet
 import se.digg.wallet.core.designsystem.utils.WalletPreview
 
@@ -80,7 +75,7 @@ fun GenericErrorScreen(
     errorDetails: List<ErrorDetail> = emptyList(),
     detailsButtonLabel: String? = null,
 ) {
-    val textColor = if (isWalletInDarkTheme()) Brown30 else Brown100
+    val textColor = MaterialTheme.colorScheme.onSurfaceVariant
     var showDetails by remember { mutableStateOf(false) }
 
     Box(modifier = modifier.fillMaxSize()) {
@@ -146,7 +141,7 @@ private fun ErrorMessage(title: String?, message: String?, textColor: Color) {
             modifier = Modifier.width(errorContentWidth),
             textAlign = TextAlign.Start,
             text = title ?: stringResource(R.string.generic_error_screen_title),
-            style = WalletTextStyle.H1,
+            style = MaterialTheme.typography.headlineLarge,
             color = textColor,
         )
         Spacer(modifier = Modifier.height(16.dp))
@@ -154,7 +149,7 @@ private fun ErrorMessage(title: String?, message: String?, textColor: Color) {
             modifier = Modifier.width(errorContentWidth),
             textAlign = TextAlign.Start,
             text = message ?: stringResource(R.string.generic_error_screen_message),
-            style = WalletTextStyle.BodyMD,
+            style = MaterialTheme.typography.bodyLarge,
             color = textColor,
         )
     }
@@ -217,8 +212,8 @@ private const val COPIED_LABEL_DURATION_MS = 1_500L
 @Composable
 @RequiresPermission(Manifest.permission.ACCESS_NETWORK_STATE)
 private fun ErrorDetailsSheetContent(details: List<ErrorDetail>, modifier: Modifier = Modifier) {
-    val labelColor = if (isWalletInDarkTheme()) Brown50 else Brown70
-    val valueColor = if (isWalletInDarkTheme()) Brown30 else Brown100
+    val labelColor = MaterialTheme.colorScheme.onSurfaceVariant
+    val valueColor = MaterialTheme.colorScheme.onSurface
     val deviceDetails = rememberDeviceErrorDetails()
 
     Column(
@@ -235,7 +230,7 @@ private fun ErrorDetailsSheetContent(details: List<ErrorDetail>, modifier: Modif
         ) {
             Text(
                 text = stringResource(R.string.error_details_title),
-                style = WalletTextStyle.H3,
+                style = MaterialTheme.typography.headlineSmall,
                 color = valueColor,
             )
             CopyDetailsChip(details = details + deviceDetails)
@@ -245,7 +240,7 @@ private fun ErrorDetailsSheetContent(details: List<ErrorDetail>, modifier: Modif
         Spacer(modifier = Modifier.height(24.dp))
         Text(
             text = stringResource(R.string.device_info_title),
-            style = WalletTextStyle.H4,
+            style = MaterialTheme.typography.titleLarge,
             color = valueColor,
         )
         Spacer(modifier = Modifier.height(16.dp))
@@ -284,7 +279,7 @@ private fun CopyDetailsChip(details: List<ErrorDetail>) {
                 } else {
                     stringResource(R.string.error_details_copy)
                 },
-                style = WalletTextStyle.BodySM,
+                style = MaterialTheme.typography.bodyMedium,
             )
         },
         leadingIcon = {
@@ -302,13 +297,13 @@ private fun ErrorDetailRows(details: List<ErrorDetail>, labelColor: Color, value
     details.forEachIndexed { index, detail ->
         Text(
             text = detail.title,
-            style = WalletTextStyle.BodySM,
+            style = MaterialTheme.typography.bodyMedium,
             color = labelColor,
         )
         Spacer(modifier = Modifier.height(2.dp))
         Text(
             text = detail.value,
-            style = WalletTextStyle.BodyMD,
+            style = MaterialTheme.typography.bodyLarge,
             color = valueColor,
         )
         if (index != details.lastIndex) {

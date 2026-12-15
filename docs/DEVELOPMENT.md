@@ -81,6 +81,27 @@
    mise install
    ```
 
+## Compose design tokens
+
+Wrap screens and previews in `WalletTheme` or `WalletPreview`. The app preference
+selects both the Material scheme and the wallet palette. Use these APIs inside
+composables.
+
+- Use `MaterialTheme.colorScheme` for standard roles. Pair each container with
+  its content color, such as `primary` and `onPrimary`.
+- Import `se.digg.wallet.core.designsystem.theme.walletColors` for wallet roles.
+  For example, pass `MaterialTheme.walletColors.notice.background` and
+  `notice.foreground` from the same palette to a Material `Surface`.
+- Use `MaterialTheme.typography` for Inter text styles. The display, heading,
+  subtitle, body, small and caption tokens map to `headlineLarge`,
+  `headlineMedium`, `titleLarge`, `bodyLarge`, `bodyMedium` and `bodySmall`.
+- Prefer component dimensions such as `WalletTokens.Components.Notice.padding`.
+  Use `WalletTokens.Spacing`, `Radius`, `Border` and `Size` for shared values.
+
+Update shared values in `wallet-design-system` and republish the library as
+described in the [setup instructions](../README.md). Check both appearances
+and large text in previews or on an emulator.
+
 ## Quality Checks
 
 ### Setup

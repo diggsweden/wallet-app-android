@@ -23,12 +23,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import se.digg.wallet.core.designsystem.R
-import se.digg.wallet.core.designsystem.theme.DarkPrimary
-import se.digg.wallet.core.designsystem.theme.Green10
-import se.digg.wallet.core.designsystem.theme.Green100
-import se.digg.wallet.core.designsystem.theme.Green50
-import se.digg.wallet.core.designsystem.theme.WalletTextStyle
-import se.digg.wallet.core.designsystem.theme.isWalletInDarkTheme
+import se.digg.wallet.core.designsystem.theme.WalletTokens
+import se.digg.wallet.core.designsystem.theme.walletColors
 import se.digg.wallet.core.designsystem.utils.PreviewsWallet
 import se.digg.wallet.core.designsystem.utils.WalletPreview
 
@@ -39,15 +35,17 @@ fun InfoCard(
     description: String,
     modifier: Modifier = Modifier,
 ) {
-    val isDarkMode = isWalletInDarkTheme()
-    val containerColor = if (isDarkMode) DarkPrimary else Green10
-    val accentColor = if (isDarkMode) Green50 else Green100
+    val containerColor = MaterialTheme.walletColors.notice.background
+    val accentColor = MaterialTheme.walletColors.notice.foreground
 
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .background(color = containerColor, shape = RoundedCornerShape(16.dp))
-            .padding(horizontal = 20.dp, vertical = 20.dp),
+            .background(
+                color = containerColor,
+                shape = RoundedCornerShape(WalletTokens.Components.Notice.radius),
+            )
+            .padding(WalletTokens.Components.Notice.padding),
     ) {
         Icon(
             painter = painterResource(iconRes),
@@ -59,13 +57,13 @@ fun InfoCard(
         Column {
             Text(
                 text = title,
-                style = WalletTextStyle.H5,
-                color = MaterialTheme.colorScheme.onSurface,
+                style = MaterialTheme.typography.titleMedium,
+                color = accentColor,
             )
             Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = description,
-                style = WalletTextStyle.BodyMD,
+                style = MaterialTheme.typography.bodyLarge,
                 color = accentColor,
             )
         }

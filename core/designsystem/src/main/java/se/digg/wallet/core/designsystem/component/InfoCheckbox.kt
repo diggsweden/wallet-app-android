@@ -19,14 +19,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import se.digg.wallet.core.designsystem.R
-import se.digg.wallet.core.designsystem.theme.WalletTextStyle
-import se.digg.wallet.core.designsystem.theme.isWalletInDarkTheme
 import se.digg.wallet.core.designsystem.utils.PreviewsWallet
 import se.digg.wallet.core.designsystem.utils.WalletPreview
 
@@ -40,24 +37,6 @@ fun InfoCheckBox(
     errorText: String? = null,
     checked: Boolean = false,
 ) {
-    val tintColor = if (!isWalletInDarkTheme()) {
-        Color(0xFF556951)
-    } else {
-        Color(0xFFD5DAD4)
-    }
-
-    val errorTextColor = if (!isWalletInDarkTheme()) {
-        Color(0xFFB50000)
-    } else {
-        Color(0xFFEDBFBF)
-    }
-
-    val textColor = if (!isWalletInDarkTheme()) {
-        Color(0xFF2B2A29)
-    } else {
-        Color(0xFFFFFFFF)
-    }
-
     Row(
         modifier
             .fillMaxWidth()
@@ -68,7 +47,7 @@ fun InfoCheckBox(
         Icon(
             painter = painterResource(R.drawable.handshake),
             contentDescription = null,
-            tint = tintColor,
+            tint = MaterialTheme.colorScheme.primary,
         )
         Spacer(Modifier.width(10.dp))
         Checkbox(
@@ -87,22 +66,22 @@ fun InfoCheckBox(
         Column {
             Text(
                 text = title,
-                style = WalletTextStyle.BodyMD,
+                style = MaterialTheme.typography.bodyLarge,
                 fontWeight = FontWeight.Bold,
-                color = textColor,
+                color = MaterialTheme.colorScheme.onSurface,
             )
             Spacer(Modifier.height(6.dp))
             Text(
                 text = description,
-                style = WalletTextStyle.BodyMD,
-                color = textColor,
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurface,
             )
             if (showError) {
                 Spacer(Modifier.height(12.dp))
                 Text(
                     text = errorText ?: "Error",
-                    style = WalletTextStyle.BodySM,
-                    color = errorTextColor,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.error,
                 )
             }
         }

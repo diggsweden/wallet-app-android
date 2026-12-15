@@ -4,7 +4,6 @@
 
 package se.digg.wallet.core.designsystem.component
 
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -16,37 +15,17 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import se.digg.wallet.core.designsystem.R
-import se.digg.wallet.core.designsystem.theme.ErrorContainer
-import se.digg.wallet.core.designsystem.theme.ErrorContainerDarkMode
-import se.digg.wallet.core.designsystem.theme.ErrorOutline
-import se.digg.wallet.core.designsystem.theme.ErrorOutlineDarkMode
-import se.digg.wallet.core.designsystem.theme.ErrorTextColor
-import se.digg.wallet.core.designsystem.theme.ErrorTextColorDarkMode
-import se.digg.wallet.core.designsystem.theme.FocusedOutline
-import se.digg.wallet.core.designsystem.theme.FocusedOutlineDarkMode
-import se.digg.wallet.core.designsystem.theme.HintTextColor
-import se.digg.wallet.core.designsystem.theme.HintTextColorDarkMode
-import se.digg.wallet.core.designsystem.theme.PlaceholderText
-import se.digg.wallet.core.designsystem.theme.PlaceholderTextDarkMode
-import se.digg.wallet.core.designsystem.theme.TextColor
-import se.digg.wallet.core.designsystem.theme.TextColorDarkMode
-import se.digg.wallet.core.designsystem.theme.WalletTextStyle
-import se.digg.wallet.core.designsystem.theme.isWalletInDarkTheme
+import se.digg.wallet.core.designsystem.theme.WalletTokens
+import se.digg.wallet.core.designsystem.theme.walletColors
 import se.digg.wallet.core.designsystem.utils.PreviewsWallet
 import se.digg.wallet.core.designsystem.utils.WalletPreview
 
@@ -60,82 +39,36 @@ fun OutLinedInput(
     errorText: String? = null,
     isError: Boolean = false,
     singleLine: Boolean = true,
-    cornerRadius: Dp = 10.dp,
+    cornerRadius: Dp = WalletTokens.Radius.md,
     keyboardOptions: KeyboardOptions? = null,
 ) {
-    var isFocused by remember { mutableStateOf(false) }
-
-    val isDarkMode = isWalletInDarkTheme()
-    val containerColor = if (isDarkMode) Color.Transparent else Color.Transparent
-    val errorContainerColor = if (isDarkMode) ErrorContainerDarkMode else ErrorContainer
-    val errorOutlineColor = if (isDarkMode) ErrorOutlineDarkMode else ErrorOutline
-    val placeholderColor = if (isDarkMode) PlaceholderTextDarkMode else PlaceholderText
-    val textColor = if (isDarkMode) TextColorDarkMode else TextColor
-    val errorTextColor = if (isDarkMode) ErrorTextColorDarkMode else ErrorTextColor
-    val hintTextColor = if (isDarkMode) HintTextColorDarkMode else HintTextColor
-
-    val borderThickness = if (isFocused) 2.dp else 1.dp
-    val borderColor = when {
-        isError -> {
-            errorOutlineColor
-        }
-
-        isFocused -> {
-            if (isDarkMode) FocusedOutlineDarkMode else FocusedOutline
-        }
-
-        else -> {
-            if (isDarkMode) FocusedOutlineDarkMode else FocusedOutline
-        }
-    }
-
     Column(
         modifier = modifier
             .fillMaxWidth(),
     ) {
-        Text(text = labelText, style = WalletTextStyle.H6)
+        Text(text = labelText, style = MaterialTheme.typography.titleSmall)
         Spacer(modifier = Modifier.height(12.dp))
         OutlinedTextField(
             modifier = Modifier
-                .fillMaxWidth()
-                .border(
-                    width = borderThickness,
-                    color = borderColor,
-                    shape = RoundedCornerShape(cornerRadius),
-                )
-                .onFocusChanged { focusState ->
-                    isFocused = focusState.isFocused
-                },
+                .fillMaxWidth(),
             value = value,
             onValueChange = onValueChange,
             placeholder = {
                 Text(
                     text = hintText ?: "",
-                    style = WalletTextStyle.BodyMD,
-                    color = placeholderColor,
+                    style = MaterialTheme.typography.bodyLarge,
                 )
             },
             shape = RoundedCornerShape(cornerRadius),
-            textStyle = WalletTextStyle.BodyMD,
+            textStyle = MaterialTheme.typography.bodyLarge,
             isError = isError,
             singleLine = singleLine,
-            colors = TextFieldDefaults.colors(
-                errorPlaceholderColor = hintTextColor,
-                disabledPlaceholderColor = hintTextColor,
-                focusedPlaceholderColor = hintTextColor,
-                unfocusedPlaceholderColor = hintTextColor,
-                errorTextColor = textColor,
-                focusedTextColor = textColor,
-                disabledTextColor = textColor,
-                unfocusedTextColor = textColor,
-                focusedIndicatorColor = Color.Transparent,
-                unfocusedIndicatorColor = Color.Transparent,
-                disabledIndicatorColor = Color.Transparent,
-                errorIndicatorColor = Color.Transparent,
-                unfocusedContainerColor = containerColor,
-                errorContainerColor = errorContainerColor,
-                focusedContainerColor = containerColor,
-                disabledContainerColor = Color.Transparent,
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = MaterialTheme.walletColors.focusRing,
+                errorContainerColor = MaterialTheme.colorScheme.errorContainer,
+                errorTextColor = MaterialTheme.colorScheme.onErrorContainer,
+                errorPlaceholderColor = MaterialTheme.colorScheme.onErrorContainer,
+                errorCursorColor = MaterialTheme.colorScheme.onErrorContainer,
             ),
             keyboardOptions = keyboardOptions ?: KeyboardOptions.Default,
         )
@@ -150,8 +83,8 @@ fun OutLinedInput(
                 Spacer(modifier = Modifier.width(width = 6.dp))
                 Text(
                     text = errorText ?: "Error",
-                    style = WalletTextStyle.BodySM,
-                    color = errorTextColor,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.error,
                 )
             }
         }

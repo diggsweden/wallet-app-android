@@ -22,7 +22,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
@@ -31,7 +30,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
-import se.digg.wallet.core.designsystem.theme.DiggBlack
+import se.digg.wallet.core.designsystem.theme.walletColors
 import se.digg.wallet.core.designsystem.utils.PreviewsWallet
 import se.digg.wallet.core.designsystem.utils.WalletPreview
 import se.digg.wallet.feature.presentation.R
@@ -50,7 +49,7 @@ internal fun LogoTile(
             modifier = Modifier
                 .fillMaxSize()
                 .clip(shape)
-                .background(Color.White)
+                .background(MaterialTheme.walletColors.textInverseFixed)
                 .border(
                     width = 1.dp,
                     color = MaterialTheme.colorScheme.outlineVariant,
@@ -71,7 +70,7 @@ internal fun LogoTile(
                 val fontSize = with(LocalDensity.current) { (size * 0.4f).toSp() }
                 Text(
                     text = name.take(1).uppercase(),
-                    color = DiggBlack,
+                    color = MaterialTheme.walletColors.brandNavy,
                     style = MaterialTheme.typography.titleMedium.copy(
                         fontSize = fontSize,
                         lineHeight = fontSize,
