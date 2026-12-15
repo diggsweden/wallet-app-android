@@ -16,18 +16,23 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
 import io.ktor.serialization.kotlinx.json.json
+import java.io.File
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 import se.digg.wallet.access_mechanism.model.ServerParameters
+import se.digg.wallet.core.database.DatabaseResetMarker
 import se.digg.wallet.core.database.User
 import se.digg.wallet.core.database.UserDao
 import se.digg.wallet.core.model.SavedCredential
@@ -53,6 +58,9 @@ class UserRepositoryTest {
             user = null
         }
     }
+
+    @get:Rule
+    val folder = TemporaryFolder()
 
     private lateinit var fakeDao: FakeUserDao
     private lateinit var httpClient: HttpClient
@@ -238,6 +246,60 @@ class UserRepositoryTest {
         runBlocking {
             assertNull(failingRepo.getUser())
         }
+    }
+
+    @Test
+    fun `wiping all data checkpoints the database after the user is cleared`() {
+        var userAtCheckpoint: User? = null
+        val repo = UserRepository(
+            userDao = fakeDao,
+            gatewayClient = httpClient,
+            sessionManager = sessionManager,
+            wipeKeystore = {},
+            checkpointDatabase = { userAtCheckpoint = fakeDao.user },
+        )
+        runBlocking { repo.setAccountId("to-be-wiped") }
+        userAtCheckpoint = fakeDao.user
+
+        runBlocking { repo.wipeAll() }
+
+        assertNull(userAtCheckpoint)
+    }
+
+    @Test
+    fun `wiping all data removes the database reset marker`() {
+        val marker = DatabaseResetMarker { File(folder.root, "app-db.reset") }.apply { set() }
+        val repo = UserRepository(
+            userDao = fakeDao,
+            gatewayClient = httpClient,
+            sessionManager = sessionManager,
+            wipeKeystore = {},
+            resetMarker = marker,
+        )
+
+        runBlocking { repo.wipeAll() }
+
+        assertFalse(marker.isSet())
+    }
+
+    @Test
+    fun `a database reset is reported while the reset marker is set`() {
+        val marker = DatabaseResetMarker { File(folder.root, "app-db.reset") }.apply { set() }
+        val repo = UserRepository(fakeDao, httpClient, sessionManager, resetMarker = marker)
+
+        val wasReset = runBlocking { repo.wasDatabaseReset() }
+
+        assertTrue(wasReset)
+    }
+
+    @Test
+    fun `no database reset is reported without a reset marker`() {
+        val marker = DatabaseResetMarker { File(folder.root, "app-db.reset") }
+        val repo = UserRepository(fakeDao, httpClient, sessionManager, resetMarker = marker)
+
+        val wasReset = runBlocking { repo.wasDatabaseReset() }
+
+        assertFalse(wasReset)
     }
 
     @Test

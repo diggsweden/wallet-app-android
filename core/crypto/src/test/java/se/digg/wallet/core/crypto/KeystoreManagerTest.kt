@@ -95,6 +95,18 @@ class KeystoreManagerTest {
     }
 
     @Test
+    fun `removeAllKeys keeps the database wrapping key`() {
+        val spi = InMemoryKeyStoreSpi(
+            initialAliases = setOf(KeyAlias.DEVICE_KEY.value, KeystoreWrappingKeyStore.ALIAS),
+        )
+        val keyStore = testKeyStore(spi)
+
+        KeystoreManager.removeAllKeys(keyStore)
+
+        assertEquals(setOf(KeystoreWrappingKeyStore.ALIAS), spi.aliasesSet)
+    }
+
+    @Test
     fun `removeAllKeys continues deleting remaining aliases if one deletion fails`() {
         val spi = InMemoryKeyStoreSpi(
             initialAliases = setOf(

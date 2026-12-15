@@ -13,14 +13,18 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
 import io.ktor.serialization.kotlinx.json.json
+import java.io.File
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 import se.digg.wallet.core.data.UserRepository
+import se.digg.wallet.core.database.DatabaseResetMarker
 import se.digg.wallet.core.database.User
 import se.digg.wallet.core.database.UserDao
 import se.digg.wallet.core.model.SavedCredential
@@ -61,12 +65,16 @@ private fun onboardedUser(localGeneration: Int?, isReset: Boolean = false) = Use
 
 class DefaultAppSetupServiceTest {
 
+    @get:Rule
+    val folder = TemporaryFolder()
+
     private lateinit var userDao: FakeUserDao
 
     private fun serviceFor(
         user: User?,
         backendGeneration: Int = 1,
         backendFails: Boolean = false,
+        databaseWasReset: Boolean = false,
     ): DefaultAppSetupService {
         val httpClient = HttpClient(
             MockEngine {
@@ -92,7 +100,11 @@ class DefaultAppSetupServiceTest {
                 override suspend fun signChallenge(nonce: String): String = "test-jwt"
             },
         )
-        return DefaultAppSetupService(UserRepository(userDao, httpClient, sessionManager))
+        val resetMarker = DatabaseResetMarker { File(folder.root, "app-db.reset") }
+        if (databaseWasReset) resetMarker.set()
+        return DefaultAppSetupService(
+            UserRepository(userDao, httpClient, sessionManager, resetMarker = resetMarker),
+        )
     }
 
     @Test
@@ -103,6 +115,16 @@ class DefaultAppSetupServiceTest {
 
         assertEquals(StartDestination.Intro, destination)
     }
+
+    @Test
+    fun `an install whose database was reset after a lost key starts at the reset screen`() =
+        runTest {
+            val service = serviceFor(user = null, databaseWasReset = true)
+
+            val destination = service.resolveStartDestination()
+
+            assertEquals(StartDestination.Reset, destination)
+        }
 
     @Test
     fun `user data stored before the migration is reset regardless of generation`() = runTest {
