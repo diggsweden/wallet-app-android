@@ -41,6 +41,7 @@ mlkitBarcodeScanning = "17.3.0"
 foundationLayout = "1.13.0"
 foundation = "1.13.0"
 bouncycastle = "1.87"
+sentry = "8.68.0"
 
 [libraries]
 # Gradle Plugins for build-logic
@@ -99,6 +100,10 @@ bouncycastle-pkix = { group = "org.bouncycastle", name = "bcpkix-jdk18on", versi
 
 # Logging
 timber = { group = "com.jakewharton.timber", name = "timber", version.ref = "timber" }
+
+# Monitoring
+sentry-android-core = { group = "io.sentry", name = "sentry-android-core", version.ref = "sentry" }
+sentry-ktor-client = { group = "io.sentry", name = "sentry-ktor-client", version.ref = "sentry" }
 
 # Leakcanary
 leakcanary = { group = "com.squareup.leakcanary", name = "leakcanary-android", version.ref = "leakcanary" }

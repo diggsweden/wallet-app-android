@@ -12,6 +12,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import io.ktor.client.HttpClient
+import io.ktor.client.HttpClientConfig
 import io.ktor.client.engine.okhttp.OkHttp
 import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
@@ -29,12 +30,14 @@ import kotlinx.serialization.json.Json
 import se.digg.wallet.core.common.utils.getAppVersion
 import se.digg.wallet.core.network.DeviceAuthenticator
 import se.digg.wallet.core.network.DeviceInfo
+import se.digg.wallet.core.network.GatewayMonitor
 import se.digg.wallet.core.network.NetworkConfig
 import se.digg.wallet.core.network.OpenIdNetworkService
 import se.digg.wallet.core.network.SessionManager
 import se.digg.wallet.core.network.authPlugin
 import se.digg.wallet.core.network.deviceInfoPlugin
 import se.digg.wallet.core.network.dpopPlugin
+import se.digg.wallet.core.network.traceContextPlugin
 import se.wallet.client.gateway.client.PublicAuthSessionChallengeClient
 import se.wallet.client.gateway.client.PublicAuthSessionResponseClient
 
@@ -94,15 +97,10 @@ object NetworkModule {
         @BaseHttpClient base: HttpClient,
         networkConfig: NetworkConfig,
         authenticator: DeviceAuthenticator,
+        monitors: Set<@JvmSuppressWildcards GatewayMonitor>,
     ): SessionManager {
         val client = base.config {
-            defaultRequest {
-                url {
-                    protocol = URLProtocol.HTTPS
-                    host = networkConfig.baseUrl
-                }
-                header("X-API-KEY", networkConfig.apiKey)
-            }
+            gateway(networkConfig, monitors)
         }
         return SessionManager(
             challengeClient = PublicAuthSessionChallengeClient(client),
@@ -118,15 +116,10 @@ object NetworkModule {
         @BaseHttpClient base: HttpClient,
         networkConfig: NetworkConfig,
         sessionManager: SessionManager,
+        monitors: Set<@JvmSuppressWildcards GatewayMonitor>,
     ): HttpClient {
         val client = base.config {
-            defaultRequest {
-                url {
-                    protocol = URLProtocol.HTTPS
-                    host = networkConfig.baseUrl
-                }
-                header("X-API-KEY", networkConfig.apiKey)
-            }
+            gateway(networkConfig, monitors)
         }
         return client.config {
             install(authPlugin) {
@@ -138,4 +131,23 @@ object NetworkModule {
     @Provides
     @Singleton
     fun provideOpenIdNetworkService(@BaseHttpClient base: HttpClient) = OpenIdNetworkService(base)
+}
+
+private fun HttpClientConfig<*>.gateway(
+    networkConfig: NetworkConfig,
+    monitors: Set<GatewayMonitor>,
+) {
+    defaultRequest {
+        url {
+            protocol = URLProtocol.HTTPS
+            host = networkConfig.baseUrl
+        }
+        header("X-API-KEY", networkConfig.apiKey)
+    }
+    install(traceContextPlugin) {
+        onServerError = { failure ->
+            monitors.forEach { it.onServerError(failure) }
+        }
+    }
+    monitors.forEach { it.install(this) }
 }

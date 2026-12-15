@@ -9,6 +9,8 @@ import android.content.Context
 import dagger.hilt.android.HiltAndroidApp
 import se.digg.wallet.core.common.locale.LocaleOverride
 import se.digg.wallet.core.common.theme.ThemePreference
+import se.digg.wallet.core.monitoring.MonitoringConfig
+import se.digg.wallet.core.monitoring.SentryMonitoring
 import timber.log.Timber
 
 @HiltAndroidApp
@@ -18,8 +20,23 @@ class WalletApplication : Application() {
     }
 
     override fun onCreate() {
+        SentryMonitoring.start(
+            context = this,
+            config = MonitoringConfig(
+                dsn = BuildConfig.SENTRY_DSN,
+                environment = sentryEnvironment(),
+                gatewayBaseUrl = BuildConfig.BASE_URL,
+                isDebug = BuildConfig.DEBUG,
+            ),
+        )
         super.onCreate()
         Timber.plant(Timber.DebugTree())
         ThemePreference.init(this)
+    }
+
+    private fun sentryEnvironment(): String = when {
+        BuildConfig.FLAVOR == "local" -> "localhost"
+        BuildConfig.DEBUG -> "debug"
+        else -> "release"
     }
 }

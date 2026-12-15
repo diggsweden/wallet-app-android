@@ -59,6 +59,11 @@ android {
         versionCode = project.findProperty("versionCode")?.toString()?.toInt() ?: getVersionCode()
         versionName = project.findProperty("versionName")?.toString() ?: "0.0.1"
         testInstrumentationRunner = "se.digg.wallet.HiltTestRunner"
+        buildConfigField(
+            "String",
+            "SENTRY_DSN",
+            "\"https://24b6908a9764aaa0a88fb5e530b2fb0e@o4512605861838848.ingest.de.sentry.io/4512606300930128\"",
+        )
     }
 
     // Signing configuration for CI/CD - reads from environment variables
@@ -159,6 +164,7 @@ dependencies {
     implementation(project(":core:navigation"))
     implementation(project(":core:network"))
     implementation(project(":core:model"))
+    implementation(project(":core:monitoring"))
     implementation(project(":core:trust"))
     implementation(project(":core:webauth"))
     implementation(project(":feature:dashboard"))
