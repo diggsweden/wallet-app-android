@@ -18,13 +18,22 @@ import javax.inject.Singleton
 object DatabaseModule {
     @Provides
     @Singleton
-    fun provideDatabase(@ApplicationContext context: Context): AppDatabase = Room
+    fun provideDatabaseResetMarker(@ApplicationContext context: Context): DatabaseResetMarker =
+        DatabaseResetMarker(context, "app-db.reset")
+
+    @Provides
+    @Singleton
+    fun provideDatabase(
+        @ApplicationContext context: Context,
+        resetMarker: DatabaseResetMarker,
+    ): AppDatabase = Room
         .databaseBuilder(
             context,
             AppDatabase::class.java,
             "app-db",
-        ).openHelperFactory(EncryptedOpenHelperFactory(keyFileName = "app-db.key"))
-        .addMigrations(AppDatabase.MIGRATION_4_5, AppDatabase.MIGRATION_6_7)
+        ).openHelperFactory(
+            EncryptedOpenHelperFactory(keyFileName = "app-db.key", resetMarker = resetMarker),
+        ).addMigrations(AppDatabase.MIGRATION_4_5, AppDatabase.MIGRATION_6_7)
         .build()
 
     @Provides

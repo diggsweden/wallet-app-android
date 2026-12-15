@@ -19,7 +19,9 @@ internal class DefaultAppSetupService @Inject constructor(
 ) : AppSetupService {
 
     override suspend fun resolveStartDestination(): StartDestination {
-        val user = userRepository.getUser() ?: return StartDestination.Intro
+        val user = userRepository.getUser()
+        if (userRepository.wasDatabaseReset()) return StartDestination.Reset
+        if (user == null) return StartDestination.Intro
         return when {
             user.isReset -> StartDestination.Reset
 

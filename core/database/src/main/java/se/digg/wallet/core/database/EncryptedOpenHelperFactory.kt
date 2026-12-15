@@ -15,8 +15,10 @@ import se.digg.wallet.core.crypto.DatabaseKeyLostException
 import se.digg.wallet.core.crypto.DatabaseKeyProvider
 import timber.log.Timber
 
-internal class EncryptedOpenHelperFactory(private val keyFileName: String) :
-    SupportSQLiteOpenHelper.Factory {
+internal class EncryptedOpenHelperFactory(
+    private val keyFileName: String,
+    private val resetMarker: DatabaseResetMarker,
+) : SupportSQLiteOpenHelper.Factory {
 
     override fun create(
         configuration: SupportSQLiteOpenHelper.Configuration,
@@ -65,6 +67,7 @@ internal class EncryptedOpenHelperFactory(private val keyFileName: String) :
         configuration: SupportSQLiteOpenHelper.Configuration,
         keyProvider: DatabaseKeyProvider,
     ) {
+        resetMarker.set()
         configuration.name?.let(configuration.context::deleteDatabase)
         keyProvider.deleteKey()
     }

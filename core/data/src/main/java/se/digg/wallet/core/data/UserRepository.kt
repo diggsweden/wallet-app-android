@@ -10,12 +10,15 @@ import io.ktor.client.HttpClient
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import se.digg.wallet.access_mechanism.model.ServerParameters
 import se.digg.wallet.core.crypto.KeystoreManager
+import se.digg.wallet.core.database.DatabaseCheckpoint
+import se.digg.wallet.core.database.DatabaseResetMarker
 import se.digg.wallet.core.database.OpaqueSession
 import se.digg.wallet.core.database.User
 import se.digg.wallet.core.database.UserDao
@@ -41,6 +44,8 @@ class UserRepository(
     gatewayClient: HttpClient,
     private val sessionManager: SessionManager,
     private val wipeKeystore: suspend () -> Unit = { KeystoreManager.removeAllKeys() },
+    private val checkpointDatabase: suspend () -> Unit = {},
+    private val resetMarker: DatabaseResetMarker? = null,
 ) : CredentialStore,
     KeyAttestationProvider,
     WalletInstanceAttestationProvider,
@@ -51,11 +56,15 @@ class UserRepository(
         userDao: UserDao,
         @GatewayHttpClient gatewayClient: HttpClient,
         sessionManager: SessionManager,
+        databaseCheckpoint: DatabaseCheckpoint,
+        resetMarker: DatabaseResetMarker,
     ) : this(
         userDao = userDao,
         gatewayClient = gatewayClient,
         sessionManager = sessionManager,
         wipeKeystore = { KeystoreManager.removeAllKeys() },
+        checkpointDatabase = { databaseCheckpoint.run() },
+        resetMarker = resetMarker,
     )
 
     val user: Flow<User?> = userDao.observe()
@@ -86,6 +95,9 @@ class UserRepository(
         clientConfigsClient.getClientConfig().getOrThrow()
 
     suspend fun getUser(): User? = userDao.get()
+
+    suspend fun wasDatabaseReset(): Boolean =
+        withContext(Dispatchers.IO) { resetMarker?.isSet() == true }
 
     override suspend fun getCredentials(): List<SavedCredential> =
         userDao.get()?.credentials ?: emptyList()
@@ -137,6 +149,10 @@ class UserRepository(
                 runCleanup("keystore") { wipeKeystore() },
                 runCleanup("session") { sessionManager.reset() },
                 runCleanup("user database") { userDao.clear() },
+                runCleanup("database checkpoint") { checkpointDatabase() },
+                runCleanup("database reset marker") {
+                    withContext(Dispatchers.IO) { resetMarker?.clear() }
+                },
             )
             failures.firstOrNull()?.let { throw it }
         }
