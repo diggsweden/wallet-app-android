@@ -45,11 +45,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import se.digg.wallet.core.designsystem.R
-import se.digg.wallet.core.designsystem.theme.ButtonContainerPrimary
-import se.digg.wallet.core.designsystem.theme.ButtonContainerPrimaryDark
-import se.digg.wallet.core.designsystem.theme.ButtonContentPrimary
-import se.digg.wallet.core.designsystem.theme.ButtonContentPrimaryDark
-import se.digg.wallet.core.designsystem.theme.isWalletInDarkTheme
 
 private data class PadDigit(val number: String, val letters: String)
 
@@ -153,7 +148,6 @@ private fun DeleteKey(size: Dp, enabled: Boolean, onClick: () -> Unit) {
 
 @Composable
 private fun SubmitKey(size: Dp, label: String, enabled: Boolean, onClick: () -> Unit) {
-    val darkTheme = isWalletInDarkTheme()
     val alpha by animateFloatAsState(
         targetValue = if (enabled) 1f else 0.5f,
         label = "submitKeyAlpha",
@@ -165,8 +159,8 @@ private fun SubmitKey(size: Dp, label: String, enabled: Boolean, onClick: () -> 
             .graphicsLayer { this.alpha = alpha }
             .semantics { contentDescription = label },
         enabled = enabled,
-        containerColor = if (darkTheme) ButtonContainerPrimaryDark else ButtonContainerPrimary,
-        contentColor = if (darkTheme) ButtonContentPrimaryDark else ButtonContentPrimary,
+        containerColor = MaterialTheme.colorScheme.primary,
+        contentColor = MaterialTheme.colorScheme.onPrimary,
         hapticType = HapticFeedbackType.Confirm,
     ) {
         Icon(

@@ -7,10 +7,10 @@ package se.digg.wallet.core.camera.component
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -18,13 +18,19 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import se.digg.wallet.core.camera.R
-import se.digg.wallet.core.designsystem.theme.Error
-import se.digg.wallet.core.designsystem.theme.WalletTextStyle
+import se.digg.wallet.core.designsystem.theme.walletColors
 import se.digg.wallet.core.designsystem.utils.PreviewsWallet
 import se.digg.wallet.core.designsystem.utils.WalletPreview
 
 @Composable
 internal fun ScannerMessage(showUnsupportedMessage: Boolean, modifier: Modifier = Modifier) {
+    val colors = MaterialTheme.colorScheme
+    val foreground = if (showUnsupportedMessage) {
+        colors.onError
+    } else {
+        MaterialTheme.walletColors.textInverseFixed
+    }
+    val background = if (showUnsupportedMessage) colors.error else scannerOverlayColor
     Text(
         text = stringResource(
             id = if (showUnsupportedMessage) {
@@ -33,12 +39,12 @@ internal fun ScannerMessage(showUnsupportedMessage: Boolean, modifier: Modifier 
                 R.string.qr_scanner_hint
             },
         ),
-        style = WalletTextStyle.BodyMD,
-        color = Color.White,
+        style = MaterialTheme.typography.bodyLarge,
+        color = foreground,
         textAlign = TextAlign.Center,
         modifier = modifier
             .background(
-                color = if (showUnsupportedMessage) Error else ScannerOverlayColor,
+                color = background,
                 shape = RoundedCornerShape(8.dp),
             )
             .padding(horizontal = 16.dp, vertical = 8.dp)

@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -31,7 +32,6 @@ import se.digg.wallet.core.designsystem.component.BaseScreen
 import se.digg.wallet.core.designsystem.component.GenericErrorScreen
 import se.digg.wallet.core.designsystem.component.OnboardingHeader
 import se.digg.wallet.core.designsystem.component.PrimaryButton
-import se.digg.wallet.core.designsystem.theme.WalletTextStyle
 import se.digg.wallet.core.designsystem.utils.PreviewsWallet
 import se.digg.wallet.core.designsystem.utils.WalletPreview
 import se.digg.wallet.feature.onboarding.ui.OnboardingDefaults
@@ -122,14 +122,14 @@ private fun Content(onFetchId: () -> Unit) {
             Text(
                 modifier = Modifier.fillMaxWidth(),
                 text = stringResource(R.string.onboarding_fetch_id_description_1),
-                style = WalletTextStyle.BodyMD,
+                style = MaterialTheme.typography.bodyLarge,
                 fontWeight = FontWeight.Bold,
             )
             Spacer(modifier = Modifier.height(8.dp))
             Text(
                 modifier = Modifier.fillMaxWidth(),
                 text = (stringResource(R.string.onboarding_fetch_id_description_2)),
-                style = WalletTextStyle.BodyMD,
+                style = MaterialTheme.typography.bodyLarge,
             )
         }
     }
@@ -142,7 +142,10 @@ private fun Loading() {
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text(stringResource(R.string.generic_loading), style = WalletTextStyle.H2)
+        Text(
+            stringResource(R.string.generic_loading),
+            style = MaterialTheme.typography.headlineMedium,
+        )
     }
 }
 

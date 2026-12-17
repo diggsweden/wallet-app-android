@@ -23,6 +23,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -38,18 +39,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import se.digg.wallet.core.camera.R
-import se.digg.wallet.core.designsystem.theme.Brown100
-import se.digg.wallet.core.designsystem.theme.Brown30
-import se.digg.wallet.core.designsystem.theme.DarkPrimary
-import se.digg.wallet.core.designsystem.theme.DefaultLink
-import se.digg.wallet.core.designsystem.theme.DefaultLinkDarkMode
-import se.digg.wallet.core.designsystem.theme.Green10
-import se.digg.wallet.core.designsystem.theme.Green100
-import se.digg.wallet.core.designsystem.theme.Green25
-import se.digg.wallet.core.designsystem.theme.Pink10
-import se.digg.wallet.core.designsystem.theme.Pink175
-import se.digg.wallet.core.designsystem.theme.WalletTextStyle
-import se.digg.wallet.core.designsystem.theme.isWalletInDarkTheme
+import se.digg.wallet.core.designsystem.theme.walletColors
 import se.digg.wallet.core.designsystem.utils.PreviewsWallet
 import se.digg.wallet.core.designsystem.utils.WalletPreview
 
@@ -80,8 +70,8 @@ internal fun ScannerHelpSheet(onDismissRequest: () -> Unit, modifier: Modifier =
 
 @Composable
 private fun ScannerHelpContent(onCloseClick: () -> Unit, modifier: Modifier = Modifier) {
-    val accentColor = if (isWalletInDarkTheme()) DarkPrimary else Green10
-    val consentColor = if (isWalletInDarkTheme()) Pink175 else Pink10
+    val accentColor = MaterialTheme.walletColors.statusInfoBackground
+    val consentColor = MaterialTheme.walletColors.statusWarningBackground
 
     Column(modifier = modifier.fillMaxWidth()) {
         IconButton(
@@ -104,7 +94,10 @@ private fun ScannerHelpContent(onCloseClick: () -> Unit, modifier: Modifier = Mo
             ScannerHelpSection(
                 title = stringResource(id = R.string.qr_scanner_help_scannable_title),
             ) {
-                ScannerHelpCard(color = accentColor) {
+                ScannerHelpCard(
+                    color = accentColor,
+                    contentColor = MaterialTheme.walletColors.statusInfoForeground,
+                ) {
                     ScannerHelpInfoRow(
                         iconRes = R.drawable.id_card_24px,
                         title = stringResource(id = R.string.qr_scanner_help_identify_title),
@@ -117,7 +110,10 @@ private fun ScannerHelpContent(onCloseClick: () -> Unit, modifier: Modifier = Mo
                     )
                 }
             }
-            ScannerHelpCard(color = consentColor) {
+            ScannerHelpCard(
+                color = consentColor,
+                contentColor = MaterialTheme.walletColors.statusWarningForeground,
+            ) {
                 ScannerHelpInfoRow(
                     iconRes = R.drawable.verified_user,
                     title = stringResource(id = R.string.qr_scanner_help_consent_title),
@@ -154,8 +150,8 @@ private fun ScannerHelpContent(onCloseClick: () -> Unit, modifier: Modifier = Mo
 
 @Composable
 private fun ScannerHelpHeader(accentColor: Color, modifier: Modifier = Modifier) {
-    val iconColor = if (isWalletInDarkTheme()) Green25 else Green100
-    val descriptionColor = if (isWalletInDarkTheme()) Brown30 else Brown100
+    val iconColor = MaterialTheme.walletColors.statusInfoForeground
+    val descriptionColor = MaterialTheme.colorScheme.onSurfaceVariant
 
     Column(
         modifier = modifier.fillMaxWidth(),
@@ -177,13 +173,13 @@ private fun ScannerHelpHeader(accentColor: Color, modifier: Modifier = Modifier)
         }
         Text(
             text = stringResource(id = R.string.qr_scanner_help_title),
-            style = WalletTextStyle.H1,
+            style = MaterialTheme.typography.headlineLarge,
             textAlign = TextAlign.Center,
             modifier = Modifier.semantics { heading() },
         )
         Text(
             text = stringResource(id = R.string.qr_scanner_help_description),
-            style = WalletTextStyle.BodyMD,
+            style = MaterialTheme.typography.bodyLarge,
             color = descriptionColor,
             textAlign = TextAlign.Center,
         )
@@ -202,7 +198,7 @@ private fun ScannerHelpSection(
     ) {
         Text(
             text = title,
-            style = WalletTextStyle.H4,
+            style = MaterialTheme.typography.titleLarge,
             modifier = Modifier.semantics { heading() },
         )
         content()
@@ -212,17 +208,22 @@ private fun ScannerHelpSection(
 @Composable
 private fun ScannerHelpCard(
     color: Color,
+    contentColor: Color,
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .background(color = color, shape = CardShape)
-            .padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(20.dp),
-        content = content,
-    )
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = CardShape,
+        color = color,
+        contentColor = contentColor,
+    ) {
+        Column(
+            modifier = Modifier.padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(20.dp),
+            content = content,
+        )
+    }
 }
 
 @Composable
@@ -232,8 +233,6 @@ private fun ScannerHelpInfoRow(
     detail: String,
     modifier: Modifier = Modifier,
 ) {
-    val iconColor = if (isWalletInDarkTheme()) Green25 else Green100
-
     Row(
         modifier = modifier.semantics(mergeDescendants = true) {},
         horizontalArrangement = Arrangement.spacedBy(16.dp),
@@ -241,19 +240,18 @@ private fun ScannerHelpInfoRow(
         Icon(
             painter = painterResource(id = iconRes),
             contentDescription = null,
-            tint = iconColor,
             modifier = Modifier.size(width = 32.dp, height = 24.dp),
         )
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(text = title, style = WalletTextStyle.H5)
-            Text(text = detail, style = WalletTextStyle.BodySM, color = iconColor)
+            Text(text = title, style = MaterialTheme.typography.titleMedium)
+            Text(text = detail, style = MaterialTheme.typography.bodyMedium)
         }
     }
 }
 
 @Composable
 private fun ScannerHelpTip(@DrawableRes iconRes: Int, text: String, modifier: Modifier = Modifier) {
-    val iconColor = if (isWalletInDarkTheme()) DefaultLinkDarkMode else DefaultLink
+    val iconColor = MaterialTheme.walletColors.iconDefault
 
     Row(
         modifier = modifier,
@@ -267,7 +265,7 @@ private fun ScannerHelpTip(@DrawableRes iconRes: Int, text: String, modifier: Mo
                 .padding(top = 2.dp)
                 .size(width = 32.dp, height = 20.dp),
         )
-        Text(text = text, style = WalletTextStyle.BodyMD)
+        Text(text = text, style = MaterialTheme.typography.bodyLarge)
     }
 }
 

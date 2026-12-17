@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -26,7 +27,6 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import se.digg.wallet.core.common.utils.getAppVersion
 import se.digg.wallet.core.designsystem.R
-import se.digg.wallet.core.designsystem.theme.WalletTextStyle
 import se.digg.wallet.core.designsystem.utils.PreviewsWallet
 import se.digg.wallet.core.designsystem.utils.WalletPreview
 
@@ -63,7 +63,7 @@ fun AppVersionText(modifier: Modifier = Modifier, variant: String? = null) {
     ) {
         Text(
             text = string,
-            style = WalletTextStyle.BodySM,
+            style = MaterialTheme.typography.bodyMedium,
         )
         Spacer(modifier = Modifier.width(6.dp))
         Image(

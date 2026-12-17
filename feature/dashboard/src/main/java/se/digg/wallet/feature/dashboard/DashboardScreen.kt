@@ -16,6 +16,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -37,8 +38,8 @@ import se.digg.wallet.core.designsystem.component.FabMenuItem
 import se.digg.wallet.core.designsystem.component.PidCard
 import se.digg.wallet.core.designsystem.component.WalletTitle
 import se.digg.wallet.core.designsystem.component.WalletTopAppBar
-import se.digg.wallet.core.designsystem.theme.Brown100
-import se.digg.wallet.core.designsystem.theme.WalletTextStyle
+import se.digg.wallet.core.designsystem.theme.WalletTokens.Components.Dashboard
+import se.digg.wallet.core.designsystem.theme.walletColors
 import se.digg.wallet.core.designsystem.utils.PreviewsWallet
 import se.digg.wallet.core.designsystem.utils.WalletPreview
 import se.digg.wallet.core.model.CredentialDisplayData
@@ -159,7 +160,7 @@ private fun DashboardContent(
                 modifier = modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center,
             ) {
-                CircularProgressIndicator(color = Brown100)
+                CircularProgressIndicator()
             }
         }
 
@@ -167,13 +168,13 @@ private fun DashboardContent(
             Box(
                 modifier = modifier
                     .fillMaxSize()
-                    .padding(horizontal = 30.dp),
+                    .padding(horizontal = Dashboard.padding),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
                     text = uiState.message ?: stringResource(R.string.dashboard_error_fallback),
-                    style = WalletTextStyle.BodyMD,
-                    color = Brown100,
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.error,
                     textAlign = TextAlign.Center,
                 )
             }
@@ -183,12 +184,12 @@ private fun DashboardContent(
             LazyColumn(
                 modifier = modifier
                     .fillMaxSize()
-                    .padding(horizontal = 30.dp),
+                    .padding(horizontal = Dashboard.padding),
                 contentPadding = PaddingValues(bottom = 16.dp),
             ) {
                 item {
                     WalletTitle()
-                    Spacer(modifier = Modifier.height(36.dp))
+                    Spacer(modifier = Modifier.height(Dashboard.sectionGap))
                 }
                 if (uiState.pid != null) {
                     item {
@@ -200,11 +201,11 @@ private fun DashboardContent(
                 }
                 if (uiState.credentials.isNotEmpty()) {
                     item {
-                        Spacer(modifier = Modifier.height(30.dp))
+                        Spacer(modifier = Modifier.height(Dashboard.sectionGap))
                         Text(
                             stringResource(R.string.dashboard_credentials_header),
-                            style = WalletTextStyle.H2,
-                            color = Brown100,
+                            style = MaterialTheme.typography.headlineMedium,
+                            color = MaterialTheme.walletColors.dashboard.title,
                         )
                         Spacer(modifier = Modifier.height(20.dp))
                     }

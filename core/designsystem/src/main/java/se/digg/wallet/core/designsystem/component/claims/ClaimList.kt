@@ -13,20 +13,20 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import se.digg.wallet.core.designsystem.theme.WalletTokens
 import se.digg.wallet.core.model.ClaimUiModel
 
 @Composable
 fun ClaimList(claims: List<ClaimUiModel>, modifier: Modifier = Modifier) {
     Surface(
         modifier = modifier,
-        shape = RoundedCornerShape(10.dp),
+        shape = RoundedCornerShape(WalletTokens.Radius.md),
         color = MaterialTheme.colorScheme.surfaceContainer,
         tonalElevation = 0.dp,
         border = BorderStroke(
-            width = 1.dp,
-            color = Color(0xFFC3C3C2),
+            width = WalletTokens.Border.width,
+            color = MaterialTheme.colorScheme.outline,
         ),
     ) {
         Column(
@@ -39,7 +39,7 @@ fun ClaimList(claims: List<ClaimUiModel>, modifier: Modifier = Modifier) {
                     claim = claim,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(vertical = 12.dp, horizontal = 20.dp),
+                        .padding(vertical = WalletTokens.Spacing.md, horizontal = 20.dp),
                 )
             }
         }

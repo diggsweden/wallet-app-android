@@ -42,16 +42,6 @@ import se.digg.wallet.core.designsystem.component.GenericErrorScreen
 import se.digg.wallet.core.designsystem.component.GenericLoading
 import se.digg.wallet.core.designsystem.component.InfoCard
 import se.digg.wallet.core.designsystem.component.PrimaryButton
-import se.digg.wallet.core.designsystem.theme.Black100
-import se.digg.wallet.core.designsystem.theme.Brown30
-import se.digg.wallet.core.designsystem.theme.Brown70
-import se.digg.wallet.core.designsystem.theme.DarkPrimary
-import se.digg.wallet.core.designsystem.theme.Green10
-import se.digg.wallet.core.designsystem.theme.Green100
-import se.digg.wallet.core.designsystem.theme.Green50
-import se.digg.wallet.core.designsystem.theme.WalletTextStyle
-import se.digg.wallet.core.designsystem.theme.White
-import se.digg.wallet.core.designsystem.theme.isWalletInDarkTheme
 import se.digg.wallet.core.designsystem.utils.PreviewsWallet
 import se.digg.wallet.core.designsystem.utils.WalletPreview
 
@@ -114,10 +104,9 @@ private fun AppSetupError(onRetry: () -> Unit, modifier: Modifier = Modifier) {
 
 @Composable
 private fun AppSetupReset(onAcknowledge: () -> Unit, modifier: Modifier = Modifier) {
-    val isDarkMode = isWalletInDarkTheme()
-    val descriptionColor = if (isDarkMode) Brown30 else Brown70
-    val containerColor = if (isDarkMode) DarkPrimary else Green10
-    val accentColor = if (isDarkMode) Green50 else Green100
+    val descriptionColor = MaterialTheme.colorScheme.onSurfaceVariant
+    val containerColor = MaterialTheme.colorScheme.primaryContainer
+    val accentColor = MaterialTheme.colorScheme.primary
 
     Column(
         modifier = modifier
@@ -164,7 +153,7 @@ private fun ResetContent(
         Spacer(modifier = Modifier.height(32.dp))
         Text(
             text = stringResource(R.string.app_setup_reset_register_again),
-            style = WalletTextStyle.BodyMD,
+            style = MaterialTheme.typography.bodyLarge,
             textAlign = TextAlign.Center,
             color = MaterialTheme.colorScheme.onSurface,
         )
@@ -180,14 +169,14 @@ private fun ResetHeader(descriptionColor: Color, modifier: Modifier = Modifier) 
     ) {
         Text(
             text = stringResource(R.string.app_setup_reset_title),
-            style = WalletTextStyle.H1,
+            style = MaterialTheme.typography.headlineLarge,
             textAlign = TextAlign.Center,
             color = MaterialTheme.colorScheme.onSurface,
         )
         Spacer(modifier = Modifier.height(16.dp))
         Text(
             text = stringResource(R.string.app_setup_reset_description),
-            style = WalletTextStyle.BodyMD,
+            style = MaterialTheme.typography.bodyLarge,
             textAlign = TextAlign.Center,
             color = descriptionColor,
         )
@@ -230,7 +219,7 @@ private fun WalletIcon(containerColor: Color, accentColor: Color, modifier: Modi
 
 @Composable
 private fun RefreshBadge(accentColor: Color, modifier: Modifier = Modifier) {
-    val iconColor = if (isWalletInDarkTheme()) Black100 else White
+    val iconColor = MaterialTheme.colorScheme.onPrimary
     val rotation = remember { Animatable(0f) }
 
     LaunchedEffect(Unit) {

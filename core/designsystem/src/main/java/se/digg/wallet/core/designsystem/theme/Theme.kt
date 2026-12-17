@@ -6,78 +6,81 @@ package se.digg.wallet.core.designsystem.theme
 
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalContext
 
-private val DarkColorScheme = darkColorScheme(
-    primary = PrimaryDarkMode,
-    onPrimary = DarkOnPrimary,
-    secondary = Orange50,
-    tertiary = DarkTertiary,
-    surface = ContainerDarkMode,
-    background = DefaultBackgroundDarkMode,
-    onSurface = TextColorDarkMode,
-    errorContainer = ErrorContainerDarkMode,
-    primaryContainer = DarkPrimaryContainer,
-    onPrimaryContainer = DarkOnPrimaryContainer,
-    onBackground = TextColorDarkMode,
-    onSurfaceVariant = DarkOnSurfaceVariant,
-    surfaceContainer = DarkSurfaceContainer,
-    surfaceContainerHighest = DarkSurfaceContainerHighest,
-    outline = DarkOutline,
-    outlineVariant = DarkOutlineVariant,
-
-)
-
-private val LightColorScheme = lightColorScheme(
-    primary = LightPrimary,
-    onPrimary = LightOnPrimary,
-    secondary = Orange50,
-    tertiary = LightTertiary,
-    surface = Container,
-    background = DefaultBackground,
-    onSurface = TextColor,
-    errorContainer = ErrorContainer,
-    primaryContainer = LightPrimaryContainer,
-    onPrimaryContainer = LightOnPrimaryContainer,
-    onBackground = TextColor,
-    onSurfaceVariant = LightOnSurfaceVariant,
-    surfaceContainer = LightSurfaceContainer,
-    surfaceContainerHighest = LightSurfaceContainerHighest,
-    outline = LightOutline,
-    outlineVariant = LightOutlineVariant,
-
-    /* Other default colors to override
-    background = Color(0xFFFFFBFE),
-    surface = Color(0xFFFFFBFE),
-    onPrimary = Color.White,
-    onSecondary = Color.White,
-    onTertiary = Color.White,
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F),
-     */
-)
-
-/**
- * Whether the app is effectively in dark mode right now — [WalletTheme]'s [darkTheme][WalletTheme]
- * value, honoring the user's in-app theme override, not just the OS setting. Read this instead of
- * [isSystemInDarkTheme] anywhere a component picks a color by dark/light, so hand-picked colors
- * stay in sync with [se.digg.wallet.core.theme.ThemePreference] the same way [MaterialTheme.colorScheme]
- * already does.
- */
-val LocalIsDarkTheme = staticCompositionLocalOf<Boolean> {
-    error("LocalIsDarkTheme not provided — wrap content in WalletTheme")
+private val LocalWalletColors = staticCompositionLocalOf<WalletTokens.Colors> {
+    error("Wrap content in WalletTheme")
 }
 
+val MaterialTheme.walletColors: WalletTokens.Colors
+    @Composable
+    @ReadOnlyComposable
+    get() = LocalWalletColors.current
+
 @Composable
-fun isWalletInDarkTheme(): Boolean = LocalIsDarkTheme.current
+fun isWalletInDarkTheme(): Boolean = MaterialTheme.walletColors === WalletTokens.Colors.dark
+
+private fun WalletTokens.Colors.materialScheme(inverse: WalletTokens.Colors) = ColorScheme(
+    primary = actionPrimary,
+    onPrimary = textOnAccent,
+    primaryContainer = actionSubtle,
+    onPrimaryContainer = textPrimary,
+    inversePrimary = inverse.actionPrimary,
+    secondary = accentTealStrong,
+    onSecondary = accentTealOnStrong,
+    secondaryContainer = accentTealSurface,
+    onSecondaryContainer = accentTealOnSurface,
+    tertiary = textSecondary,
+    onTertiary = surfaceDefault,
+    tertiaryContainer = accentAmberSurface,
+    onTertiaryContainer = accentAmberOnSurface,
+    background = backgroundPage,
+    onBackground = textPrimary,
+    surface = surfaceDefault,
+    onSurface = textPrimary,
+    surfaceVariant = surfaceSubtle,
+    onSurfaceVariant = textSecondary,
+    surfaceTint = actionPrimary,
+    inverseSurface = textPrimary,
+    inverseOnSurface = surfaceDefault,
+    error = accentGarnetStrong,
+    onError = accentGarnetOnStrong,
+    errorContainer = statusErrorBackground,
+    onErrorContainer = statusErrorForeground,
+    outline = borderStrong,
+    outlineVariant = borderSubtle,
+    scrim = systemCamera,
+    surfaceBright = surfaceDefault,
+    surfaceDim = surfaceSubtle,
+    surfaceContainerLowest = surfaceDefault,
+    surfaceContainerLow = surfaceDefault,
+    surfaceContainer = surfaceSubtle,
+    surfaceContainerHigh = surfaceSubtle,
+    surfaceContainerHighest = surfaceSubtle,
+    primaryFixed = WalletTokens.Colors.light.actionSubtle,
+    primaryFixedDim = WalletTokens.Colors.dark.actionPrimary,
+    onPrimaryFixed = brandNavy,
+    onPrimaryFixedVariant = brandDecorative,
+    secondaryFixed = WalletTokens.Colors.light.accentTealSurface,
+    secondaryFixedDim = WalletTokens.Colors.dark.accentTealStrong,
+    onSecondaryFixed = WalletTokens.Colors.light.accentTealOnSurface,
+    onSecondaryFixedVariant = WalletTokens.Colors.dark.accentTealOnStrong,
+    tertiaryFixed = WalletTokens.Colors.light.accentAmberSurface,
+    tertiaryFixedDim = WalletTokens.Colors.dark.accentAmberStrong,
+    onTertiaryFixed = WalletTokens.Colors.light.accentAmberOnSurface,
+    onTertiaryFixedVariant = WalletTokens.Colors.dark.accentAmberOnStrong,
+)
+
+private val LightScheme = WalletTokens.Colors.light.materialScheme(WalletTokens.Colors.dark)
+private val DarkScheme = WalletTokens.Colors.dark.materialScheme(WalletTokens.Colors.light)
 
 @Composable
 fun WalletTheme(
@@ -85,25 +88,26 @@ fun WalletTheme(
     dynamicColor: Boolean = false,
     content: @Composable () -> Unit,
 ) {
-    val colorScheme = when {
+    val colors = if (darkTheme) WalletTokens.Colors.dark else WalletTokens.Colors.light
+    val scheme = when {
         dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
             val context = LocalContext.current
             if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
         }
 
         darkTheme -> {
-            DarkColorScheme
+            DarkScheme
         }
 
         else -> {
-            LightColorScheme
+            LightScheme
         }
     }
 
-    CompositionLocalProvider(LocalIsDarkTheme provides darkTheme) {
+    CompositionLocalProvider(LocalWalletColors provides colors) {
         MaterialTheme(
-            colorScheme = colorScheme,
-            typography = UbuntuTypography,
+            colorScheme = scheme,
+            typography = WalletTypography,
             content = content,
         )
     }

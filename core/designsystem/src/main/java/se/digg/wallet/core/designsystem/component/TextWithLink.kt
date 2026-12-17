@@ -8,29 +8,26 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
-import se.digg.wallet.core.designsystem.theme.Brown100
-import se.digg.wallet.core.designsystem.theme.Brown30
-import se.digg.wallet.core.designsystem.theme.WalletTextStyle
-import se.digg.wallet.core.designsystem.theme.isWalletInDarkTheme
 import se.digg.wallet.core.designsystem.utils.PreviewsWallet
 import se.digg.wallet.core.designsystem.utils.WalletPreview
 
 @Composable
 fun TextWithLink(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val linkColor = if (isWalletInDarkTheme()) Brown30 else Brown100
+    val linkColor = MaterialTheme.colorScheme.primary
     Row(
         modifier = modifier.clickable { onClick.invoke() },
     ) {
         Text(
             modifier = Modifier.weight(1f),
             text = text,
-            style = WalletTextStyle.BodySM,
+            style = MaterialTheme.typography.bodyMedium,
             textAlign = TextAlign.Start,
             textDecoration = TextDecoration.Underline,
             color = linkColor,

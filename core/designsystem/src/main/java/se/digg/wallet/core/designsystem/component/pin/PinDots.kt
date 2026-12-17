@@ -35,9 +35,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.unit.dp
 import se.digg.wallet.core.designsystem.R
-import se.digg.wallet.core.designsystem.theme.DiggBrown
-import se.digg.wallet.core.designsystem.theme.DiggPink
-import se.digg.wallet.core.designsystem.theme.isWalletInDarkTheme
 import se.digg.wallet.core.designsystem.utils.PreviewsWallet
 import se.digg.wallet.core.designsystem.utils.WalletPreview
 
@@ -65,7 +62,7 @@ fun PinDots(pinLength: Int, modifier: Modifier = Modifier, isError: Boolean = fa
 @Composable
 private fun PinDot(filled: Boolean, isError: Boolean) {
     val colors = MaterialTheme.colorScheme
-    val dotColor = if (isWalletInDarkTheme()) DiggPink else DiggBrown
+    val dotColor = colors.primary
     val fill by animateFloatAsState(
         targetValue = if (filled) 1f else 0f,
         animationSpec = if (filled) {

@@ -12,11 +12,13 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -26,7 +28,6 @@ import coil3.compose.AsyncImage
 import coil3.compose.AsyncImagePreviewHandler
 import coil3.compose.LocalAsyncImagePreviewHandler
 import se.digg.wallet.core.designsystem.R
-import se.digg.wallet.core.designsystem.theme.WalletTextStyle
 import se.digg.wallet.core.designsystem.utils.PreviewsWallet
 import se.digg.wallet.core.designsystem.utils.WalletPreview
 
@@ -52,14 +53,14 @@ fun CredentialOfferHeader(logoUrl: String?, issuerName: String, modifier: Modifi
             modifier = Modifier.fillMaxWidth(),
             textAlign = TextAlign.Center,
             text = stringResource(R.string.credential_offer_issuer),
-            style = WalletTextStyle.H3,
+            style = MaterialTheme.typography.headlineSmall,
         )
         Spacer(modifier = Modifier.height(5.dp))
         Text(
             modifier = Modifier.fillMaxWidth(),
             textAlign = TextAlign.Center,
             text = issuerName,
-            style = WalletTextStyle.BodyMD,
+            style = MaterialTheme.typography.bodyLarge,
         )
     }
 }
@@ -69,9 +70,10 @@ fun CredentialOfferHeader(logoUrl: String?, issuerName: String, modifier: Modifi
 @Composable
 private fun CredentialOfferHeaderPreview() {
     WalletPreview {
+        val logoColor = MaterialTheme.colorScheme.primary.toArgb()
         CompositionLocalProvider(
             LocalAsyncImagePreviewHandler provides AsyncImagePreviewHandler {
-                ColorImage(color = 0xFF556951.toInt(), width = 400, height = 240)
+                ColorImage(color = logoColor, width = 400, height = 240)
             },
         ) {
             CredentialOfferHeader(

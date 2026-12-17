@@ -26,7 +26,6 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import se.digg.wallet.core.designsystem.R
-import se.digg.wallet.core.designsystem.theme.WalletTextStyle
 import se.digg.wallet.core.designsystem.utils.PreviewsWallet
 import se.digg.wallet.core.designsystem.utils.WalletPreview
 
@@ -81,7 +80,7 @@ fun FabMenuItem(
     modifier: Modifier = Modifier,
 ) {
     ExtendedFloatingActionButton(
-        text = { Text(text = text, style = WalletTextStyle.BodyMD) },
+        text = { Text(text = text, style = MaterialTheme.typography.bodyLarge) },
         icon = {
             Icon(
                 painter = painterResource(id = icon),

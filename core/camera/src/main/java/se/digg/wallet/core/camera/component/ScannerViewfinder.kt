@@ -8,10 +8,11 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import se.digg.wallet.core.designsystem.theme.walletColors
 
 internal val ViewfinderSize = 250.dp
 
@@ -20,6 +21,10 @@ internal fun ScannerViewfinder(modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
             .size(ViewfinderSize)
-            .border(width = 3.dp, color = Color.White, shape = RoundedCornerShape(size = 16.dp)),
+            .border(
+                width = 3.dp,
+                color = MaterialTheme.walletColors.textInverseFixed,
+                shape = RoundedCornerShape(size = 16.dp),
+            ),
     )
 }

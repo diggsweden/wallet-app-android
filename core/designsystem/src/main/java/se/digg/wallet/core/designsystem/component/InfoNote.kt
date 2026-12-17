@@ -20,6 +20,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import se.digg.wallet.core.designsystem.R
+import se.digg.wallet.core.designsystem.theme.WalletTokens
+import se.digg.wallet.core.designsystem.theme.walletColors
 import se.digg.wallet.core.designsystem.utils.PreviewsWallet
 import se.digg.wallet.core.designsystem.utils.WalletPreview
 
@@ -31,18 +33,19 @@ fun InfoNote(
 ) {
     Surface(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.primaryContainer,
+        shape = RoundedCornerShape(WalletTokens.Components.Notice.radius),
+        color = MaterialTheme.walletColors.notice.background,
+        contentColor = MaterialTheme.walletColors.notice.foreground,
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+            modifier = Modifier.padding(WalletTokens.Components.Notice.padding),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(
                 painter = painterResource(iconRes),
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
+                tint = MaterialTheme.walletColors.notice.foreground,
             )
             Text(text = text, style = MaterialTheme.typography.bodyMedium)
         }
