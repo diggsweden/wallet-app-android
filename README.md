@@ -29,6 +29,19 @@ Open secrets.properties and fill in the missing API keys.
 
 ---
 
+## Android Studio sync with design tokens
+
+If Android Studio reports `Unknown build name: ': (:android)'` during Gradle sync, check out
+`wallet-design-tokens` at the version in `gradle/libs.versions.toml` and add this to
+`local.properties`. Adjust the path if your checkout is elsewhere.
+
+```properties
+walletDesignTokensBuild=../wallet-design-tokens/android
+```
+
+In Android Studio, run **File > Sync Project with Gradle Files**. Remove the property to return
+to the Git source dependency.
+
 ## Build Flavours
 
 The project defines these two product flavours:

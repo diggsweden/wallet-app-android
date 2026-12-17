@@ -2,6 +2,8 @@
 //
 // SPDX-License-Identifier: EUPL-1.2
 
+import java.util.Properties
+
 pluginManagement {
     includeBuild("build-logic")
     repositories {
@@ -33,10 +35,22 @@ dependencyResolutionManagement {
     }
 }
 
-sourceControl {
-    gitRepository(uri("ssh://git@github.com/diggsweden/wallet-design-tokens.git")) {
-        producesModule("se.digg.wallet:wallet-design-tokens")
-        rootDir = "android"
+val localProperties = Properties().apply {
+    providers.fileContents(layout.settingsDirectory.file("local.properties")).asText.orNull?.let {
+        load(it.reader())
+    }
+}
+val walletDesignTokensBuild = localProperties.getProperty("walletDesignTokensBuild")
+if (walletDesignTokensBuild != null) {
+    includeBuild(walletDesignTokensBuild) {
+        name = "wallet-design-tokens"
+    }
+} else {
+    sourceControl {
+        gitRepository(uri("ssh://git@github.com/diggsweden/wallet-design-tokens.git")) {
+            producesModule("se.digg.wallet:wallet-design-tokens")
+            rootDir = "android"
+        }
     }
 }
 
