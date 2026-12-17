@@ -27,12 +27,6 @@ just setup-secrets
 
 Open secrets.properties and fill in the missing API keys.
 
-Publish the design tokens from a sibling `wallet-design-system` checkout before Gradle sync.
-
-```bash
-(cd ../wallet-design-system/android && ./gradlew publishToMavenLocal)
-```
-
 ---
 
 ## Build Flavours
