@@ -24,16 +24,19 @@ plugins {
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
-        exclusiveContent {
-            forRepository { mavenLocal() }
-            filter { includeModule("se.digg.wallet", "wallet-design-tokens") }
-        }
         google()
         mavenCentral()
         maven {
             url = uri("https://central.sonatype.com/repository/maven-snapshots/")
             mavenContent { snapshotsOnly() }
         }
+    }
+}
+
+sourceControl {
+    gitRepository(uri("ssh://git@github.com/diggsweden/wallet-design-tokens.git")) {
+        producesModule("se.digg.wallet:wallet-design-tokens")
+        rootDir = "android"
     }
 }
 

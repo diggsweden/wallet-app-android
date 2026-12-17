@@ -11,7 +11,7 @@ android {
 }
 
 dependencies {
-    api(libs.wallet.design.tokens)
+    api(libs.wallet.design.tokens) { version { branch = "main" } }
     implementation(project(":core:common"))
     implementation(project(":core:model"))
     implementation(libs.bundles.images)
