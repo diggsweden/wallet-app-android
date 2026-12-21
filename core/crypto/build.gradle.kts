@@ -10,6 +10,14 @@ plugins {
 
 android {
     namespace = "se.digg.wallet.core.crypto"
+
+    defaultConfig {
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    testFixtures {
+        enable = true
+    }
 }
 
 dependencies {
@@ -26,6 +34,10 @@ dependencies {
     testImplementation(libs.junit)
     testImplementation(libs.androidx.junit)
     testImplementation(libs.kotlinx.coroutines.test)
+
+    androidTestImplementation(libs.junit)
+    androidTestImplementation(libs.androidx.junit)
+    androidTestImplementation(libs.androidx.test.runner)
 }
 
 tasks.withType<Test> {
