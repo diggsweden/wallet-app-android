@@ -31,6 +31,7 @@ dependencies {
     implementation(libs.timber)
     implementation(libs.kotlinx.coroutines.core)
 
+    testImplementation(testFixtures(project(":core:crypto")))
     testImplementation(libs.junit)
     testImplementation(libs.androidx.junit)
     testImplementation(libs.kotlinx.coroutines.test)

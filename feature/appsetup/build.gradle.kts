@@ -16,6 +16,8 @@ dependencies {
     implementation(project(":core:trust"))
 
     testImplementation(project(":core:database"))
+    testImplementation(project(":core:crypto"))
+    testImplementation(testFixtures(project(":core:crypto")))
     testImplementation(libs.androidx.junit)
     testImplementation(libs.ktor.mock)
     testImplementation(libs.ktor.content.negotiation)

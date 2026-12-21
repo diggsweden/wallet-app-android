@@ -15,6 +15,9 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import se.digg.wallet.access_mechanism.model.ServerParameters
+import se.digg.wallet.core.crypto.FieldCipher
+import se.digg.wallet.core.crypto.FieldDecryptionException
+import se.digg.wallet.core.crypto.KeystoreFieldKeyStore
 import se.digg.wallet.core.crypto.KeystoreManager
 import se.digg.wallet.core.database.OpaqueSession
 import se.digg.wallet.core.database.User
@@ -40,6 +43,7 @@ class UserRepository(
     private val userDao: UserDao,
     gatewayClient: HttpClient,
     private val sessionManager: SessionManager,
+    private val credentialCipher: FieldCipher,
     private val wipeKeystore: suspend () -> Unit = { KeystoreManager.removeAllKeys() },
 ) : CredentialStore,
     KeyAttestationProvider,
@@ -55,10 +59,13 @@ class UserRepository(
         userDao = userDao,
         gatewayClient = gatewayClient,
         sessionManager = sessionManager,
+        credentialCipher = FieldCipher(
+            KeystoreFieldKeyStore(KeystoreFieldKeyStore.CREDENTIAL_KEY_ALIAS),
+        ),
         wipeKeystore = { KeystoreManager.removeAllKeys() },
     )
 
-    val user: Flow<User?> = userDao.observe()
+    val user: Flow<User?> = userDao.observe().map { it?.decryptedOrReset() }
     override val credentials: Flow<List<SavedCredential>> = user.map { it?.credentials.orEmpty() }
     private val accountsClient = V0AccountsClient(gatewayClient)
     private val attestationsClient = AttestationV0KeyAttestationsClient(gatewayClient)
@@ -85,10 +92,10 @@ class UserRepository(
     suspend fun getClientConfig(): ClientConfigResponse =
         clientConfigsClient.getClientConfig().getOrThrow()
 
-    suspend fun getUser(): User? = userDao.get()
+    suspend fun getUser(): User? = readUser()
 
     override suspend fun getCredentials(): List<SavedCredential> =
-        userDao.get()?.credentials ?: emptyList()
+        readUser()?.credentials ?: emptyList()
 
     override suspend fun getCredential(id: String): SavedCredential {
         val matchingCredential = getCredentials().firstOrNull { it.id == id }
@@ -156,12 +163,59 @@ class UserRepository(
     }
 
     private suspend inline fun updateUser(crossinline transform: (User) -> User) {
-        val current = userDao.get() ?: User(
+        val current = userDao.get()?.withDecryptedCredentials() ?: User(
             id = 0,
             accountId = null,
             credentials = emptyList(),
         )
         val next = transform(current)
-        userDao.upsert(next)
+        userDao.upsert(next.withEncryptedCredentials())
     }
+
+    private suspend fun readUser(): User? {
+        val stored = userDao.get() ?: return null
+        if (stored.credentials.any { !credentialCipher.isEncrypted(it.compactSerialized) }) {
+            userDao.upsert(stored.withEncryptedCredentials())
+        }
+        return stored.decryptedOrReset()
+    }
+
+    private suspend fun User.decryptedOrReset(): User = try {
+        withDecryptedCredentials()
+    } catch (e: FieldDecryptionException) {
+        Timber.w(e, "Stored credentials can no longer be decrypted, the wallet must be reset")
+        copy(credentials = emptyList(), isReset = true)
+    }
+
+    private suspend fun User.withEncryptedCredentials(): User = copy(
+        credentials = credentials.map { credential ->
+            if (credentialCipher.isEncrypted(credential.compactSerialized)) {
+                credential
+            } else {
+                credential.copy(
+                    compactSerialized = credentialCipher.encrypt(
+                        plaintext = credential.compactSerialized,
+                        associatedData = credential.associatedData(),
+                    ),
+                )
+            }
+        },
+    )
+
+    private suspend fun User.withDecryptedCredentials(): User = copy(
+        credentials = credentials.map { credential ->
+            if (credentialCipher.isEncrypted(credential.compactSerialized)) {
+                credential.copy(
+                    compactSerialized = credentialCipher.decrypt(
+                        value = credential.compactSerialized,
+                        associatedData = credential.associatedData(),
+                    ),
+                )
+            } else {
+                credential
+            }
+        },
+    )
+
+    private fun SavedCredential.associatedData(): String = "credential:$id"
 }

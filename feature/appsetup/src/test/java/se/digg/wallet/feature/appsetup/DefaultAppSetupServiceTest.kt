@@ -20,6 +20,8 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
 import org.junit.Test
+import se.digg.wallet.core.crypto.FakeFieldKeyStore
+import se.digg.wallet.core.crypto.FieldCipher
 import se.digg.wallet.core.data.UserRepository
 import se.digg.wallet.core.database.User
 import se.digg.wallet.core.database.UserDao
@@ -62,6 +64,7 @@ private fun onboardedUser(localGeneration: Int?, isReset: Boolean = false) = Use
 class DefaultAppSetupServiceTest {
 
     private lateinit var userDao: FakeUserDao
+    private val fieldKeys = FakeFieldKeyStore()
 
     private fun serviceFor(
         user: User?,
@@ -92,7 +95,15 @@ class DefaultAppSetupServiceTest {
                 override suspend fun signChallenge(nonce: String): String = "test-jwt"
             },
         )
-        return DefaultAppSetupService(UserRepository(userDao, httpClient, sessionManager))
+        return DefaultAppSetupService(
+            UserRepository(
+                userDao,
+                httpClient,
+                sessionManager,
+                FieldCipher(fieldKeys),
+                wipeKeystore = {},
+            ),
+        )
     }
 
     @Test
@@ -164,6 +175,41 @@ class DefaultAppSetupServiceTest {
         val service = serviceFor(onboardedUser(localGeneration = 1), backendFails = true)
 
         assertThrows(AppException::class.java) {
+            runBlocking { service.resolveStartDestination() }
+        }
+    }
+
+    @Test
+    fun `an onboarded user whose credential key is lost starts on the reset screen`() = runTest {
+        val service = serviceFor(onboardedUser(localGeneration = 2), backendGeneration = 2)
+        service.resolveStartDestination()
+        fieldKeys.key = null
+
+        val destination = service.resolveStartDestination()
+
+        assertEquals(StartDestination.Reset, destination)
+    }
+
+    @Test
+    fun `clearing the data after a lost credential key starts over at the intro`() = runTest {
+        val service = serviceFor(onboardedUser(localGeneration = 2), backendGeneration = 2)
+        service.resolveStartDestination()
+        fieldKeys.key = null
+        service.resolveStartDestination()
+
+        service.clearUserData()
+        val destination = service.resolveStartDestination()
+
+        assertEquals(StartDestination.Intro, destination)
+    }
+
+    @Test
+    fun `an onboarded user with a credential in an unknown format cannot be routed`() {
+        val user = onboardedUser(localGeneration = 2)
+            .copy(credentials = listOf(pid.copy(compactSerialized = "enc:v2:AAAA")))
+        val service = serviceFor(user, backendGeneration = 2)
+
+        assertThrows(IllegalStateException::class.java) {
             runBlocking { service.resolveStartDestination() }
         }
     }

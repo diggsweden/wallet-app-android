@@ -28,6 +28,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import se.digg.wallet.access_mechanism.model.ServerParameters
+import se.digg.wallet.core.crypto.FakeFieldKeyStore
+import se.digg.wallet.core.crypto.FieldCipher
 import se.digg.wallet.core.database.User
 import se.digg.wallet.core.database.UserDao
 import se.digg.wallet.core.model.SavedCredential
@@ -63,6 +65,7 @@ class UserRepositoryTest {
         userDao = fakeDao,
         gatewayClient = client,
         sessionManager = sessionManager,
+        credentialCipher = FieldCipher(FakeFieldKeyStore()),
         wipeKeystore = { keystoreWiped = true },
     )
 
@@ -224,6 +227,7 @@ class UserRepositoryTest {
             userDao = fakeDao,
             gatewayClient = httpClient,
             sessionManager = sessionManager,
+            credentialCipher = FieldCipher(FakeFieldKeyStore()),
             wipeKeystore = { throw java.security.KeyStoreException("Keystore error") },
         )
 
