@@ -41,3 +41,4 @@ secrets.properties
 .claude
 CLAUDE.local.md
 AGENTS.override.md
+kls_database.db

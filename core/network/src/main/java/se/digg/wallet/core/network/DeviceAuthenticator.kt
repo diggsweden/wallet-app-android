@@ -7,5 +7,5 @@ package se.digg.wallet.core.network
 interface DeviceAuthenticator {
     suspend fun getAccountId(): String
     suspend fun getDeviceKeyId(): String
-    suspend fun signChallenge(nonce: String): String
+    suspend fun signChallenge(nonce: String, accountId: String, audience: String): String
 }

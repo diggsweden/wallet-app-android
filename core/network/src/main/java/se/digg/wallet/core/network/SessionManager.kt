@@ -13,6 +13,7 @@ class SessionManager(
     val challengeClient: PublicAuthSessionChallengeClient,
     val validateClient: PublicAuthSessionResponseClient,
     val authenticator: DeviceAuthenticator,
+    private val audience: String,
 ) {
     private var sessionToken: String? = null
 
@@ -26,7 +27,11 @@ class SessionManager(
         val accountId = authenticator.getAccountId()
         val keyId = authenticator.getDeviceKeyId()
         val nonce = getChallenge(accountId, keyId)
-        val jwt = authenticator.signChallenge(nonce)
+        val jwt = authenticator.signChallenge(
+            nonce = nonce,
+            accountId = accountId,
+            audience = audience,
+        )
         val sessionToken = validateClient.validateChallenge(
             AuthChallengeRequest(signedJwt = jwt),
         ).getOrThrow().sessionId

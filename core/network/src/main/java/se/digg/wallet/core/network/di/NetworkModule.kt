@@ -108,6 +108,7 @@ object NetworkModule {
             challengeClient = PublicAuthSessionChallengeClient(client),
             validateClient = PublicAuthSessionResponseClient(client),
             authenticator = authenticator,
+            audience = "https://${networkConfig.baseUrl}",
         )
     }
 

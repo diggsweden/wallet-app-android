@@ -120,8 +120,13 @@ class UserRepositoryTest {
             authenticator = object : DeviceAuthenticator {
                 override suspend fun getAccountId(): String = "acc-1"
                 override suspend fun getDeviceKeyId(): String = "key-1"
-                override suspend fun signChallenge(nonce: String): String = "sig"
+                override suspend fun signChallenge(
+                    nonce: String,
+                    accountId: String,
+                    audience: String,
+                ): String = "sig"
             },
+            audience = "https://gateway.example",
         )
     }
 
