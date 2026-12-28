@@ -29,13 +29,21 @@ class SessionManagerTest {
         var signedJwt: String = "mock-signed-jwt",
     ) : DeviceAuthenticator {
         var signCallCount = 0
+        var signedAccountId: String? = null
+        var signedAudience: String? = null
 
         override suspend fun getAccountId(): String = accountId
 
         override suspend fun getDeviceKeyId(): String = deviceKeyId
 
-        override suspend fun signChallenge(nonce: String): String {
+        override suspend fun signChallenge(
+            nonce: String,
+            accountId: String,
+            audience: String,
+        ): String {
             signCallCount++
+            signedAccountId = accountId
+            signedAudience = audience
             return "$signedJwt-$nonce"
         }
     }
@@ -86,12 +94,15 @@ class SessionManagerTest {
             challengeClient = PublicAuthSessionChallengeClient(client),
             validateClient = PublicAuthSessionResponseClient(client),
             authenticator = authenticator,
+            audience = "https://gateway.example",
         )
 
         val token = manager.initSession()
 
         assertEquals("session-token-2", token)
         assertEquals(1, authenticator.signCallCount)
+        assertEquals("test-account", authenticator.signedAccountId)
+        assertEquals("https://gateway.example", authenticator.signedAudience)
     }
 
     @Test
@@ -103,6 +114,7 @@ class SessionManagerTest {
             challengeClient = PublicAuthSessionChallengeClient(client),
             validateClient = PublicAuthSessionResponseClient(client),
             authenticator = authenticator,
+            audience = "https://gateway.example",
         )
 
         val firstToken = manager.getToken()
@@ -121,6 +133,7 @@ class SessionManagerTest {
             challengeClient = PublicAuthSessionChallengeClient(client),
             validateClient = PublicAuthSessionResponseClient(client),
             authenticator = authenticator,
+            audience = "https://gateway.example",
         )
 
         val firstToken = manager.getToken()

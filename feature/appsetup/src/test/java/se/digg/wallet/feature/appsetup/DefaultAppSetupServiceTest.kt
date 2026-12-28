@@ -89,8 +89,13 @@ class DefaultAppSetupServiceTest {
             authenticator = object : DeviceAuthenticator {
                 override suspend fun getAccountId(): String = user?.accountId.orEmpty()
                 override suspend fun getDeviceKeyId(): String = "test-key-id"
-                override suspend fun signChallenge(nonce: String): String = "test-jwt"
+                override suspend fun signChallenge(
+                    nonce: String,
+                    accountId: String,
+                    audience: String,
+                ): String = "test-jwt"
             },
+            audience = "https://gateway.example",
         )
         return DefaultAppSetupService(UserRepository(userDao, httpClient, sessionManager))
     }

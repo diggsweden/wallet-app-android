@@ -4,11 +4,11 @@
 
 package se.digg.wallet.core.data.auth
 
-import com.nimbusds.jose.JWSObject
 import com.nimbusds.jose.crypto.ECDSAVerifier
 import com.nimbusds.jose.jwk.Curve
 import com.nimbusds.jose.jwk.ECKey
 import com.nimbusds.jose.jwk.gen.ECKeyGenerator
+import com.nimbusds.jwt.SignedJWT
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.runBlocking
@@ -81,11 +81,20 @@ class DefaultDeviceAuthenticatorTest {
             deviceKeyPairProvider = { keyPair },
         )
 
-        val jwsString = authenticator.signChallenge("nonce-12345")
-        val jwsObject = JWSObject.parse(jwsString)
+        val jwsString = authenticator.signChallenge(
+            nonce = "nonce-12345",
+            accountId = "test-account",
+            audience = "https://gateway.example",
+        )
+        val jwsObject = SignedJWT.parse(jwsString)
 
         val verifier = ECDSAVerifier(ecKey.toECPublicKey())
         assertTrue(jwsObject.verify(verifier))
-        assertTrue(jwsObject.payload.toString().contains("nonce-12345"))
+        assertEquals("wallet-auth-challenge+jwt", jwsObject.header.type.type)
+        assertEquals(authenticator.getDeviceKeyId(), jwsObject.header.keyID)
+        val claims = jwsObject.payload.toJSONObject()
+        assertEquals("nonce-12345", claims["nonce"])
+        assertEquals("test-account", claims["sub"])
+        assertEquals("https://gateway.example", claims["aud"])
     }
 }

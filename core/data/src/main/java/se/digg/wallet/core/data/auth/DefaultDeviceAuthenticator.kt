@@ -19,13 +19,13 @@ import se.digg.wallet.core.network.DeviceAuthenticator
 
 @Serializable
 data class ChallengeJwtHeader(
-    override val typ: String? = null,
+    override val typ: String = "wallet-auth-challenge+jwt",
     override val kid: String,
     override val jwk: JsonObject? = null,
 ) : JwtHeader
 
 @Serializable
-data class ChallengePayload(val nonce: String)
+data class ChallengePayload(val nonce: String, val sub: String, val aud: String)
 
 @Singleton
 class DefaultDeviceAuthenticator(
@@ -49,13 +49,17 @@ class DefaultDeviceAuthenticator(
         return key.toECKey(withThumbprint = true).keyID
     }
 
-    override suspend fun signChallenge(nonce: String): String {
+    override suspend fun signChallenge(
+        nonce: String,
+        accountId: String,
+        audience: String,
+    ): String {
         val key = deviceKeyPairProvider()
         val keyId = key.toECKey(withThumbprint = true).keyID
         return JwtUtils.signJwt(
             keyPair = key,
             header = ChallengeJwtHeader(kid = keyId),
-            payload = ChallengePayload(nonce = nonce),
+            payload = ChallengePayload(nonce = nonce, sub = accountId, aud = audience),
         ).serialize()
     }
 }
